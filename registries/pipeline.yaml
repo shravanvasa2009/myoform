@@ -1,0 +1,69 @@
+# Pipeline registry: the phase strip on the board, the architecture diagram, and the app's "How it works" page
+# are all generated from this file. Library calls are the intended ones (pin versions in ADRs).
+phases:
+  - id: P0
+    name: Patient imaging (optional, Track E)
+    inputs: ["LGE-MRI with expert labels (public; de-identified)", "optional cine MRI"]
+    outputs: [transmural fibrosis profile, epicardial-adjacent viability, total transmural burden,
+              scar depth mean and dispersion, four-way contact-class map, scar transmurality bullseye (reporting view),
+              host-layer masks, patch footprint (minus non-couplable regions), conformal chart,
+              metric distortion tensor, boundary director index, patient descriptors p]
+    equations: [EQ-EPI-VIABILITY, EQ-SCAR-DEPTH, EQ-AREA-DISTORTION, EQ-INDEX, EQ-HOLONOMY]
+    libraries: [nibabel or SimpleITK (VERIFY), numpy, scipy.ndimage, scipy.sparse.linalg (LSCM solve), trimesh or libigl (VERIFY)]
+    decisions: [D58, D59, D60, D61, D62, D64, D65, D66]
+  - id: P1
+    name: Design parameters
+    inputs: [lattice family, cell angle theta, h/l, cell size l, fiber diameter, layer rotation, grading amplitude, "alignment strength k (swept; uncertain, not designable)"]
+    outputs: [design vector x]
+    equations: []
+    libraries: [scipy.stats.qmc (Sobol)]
+    decisions: [D10, D06]
+  - id: P2
+    name: Scaffold geometry and fiber field
+    inputs: [x]
+    outputs: [fiber paths (MEW toolpath), cell fiber field f(x), alignment index]
+    equations: [EQ-STRUCT]
+    libraries: [numpy, shapely (VERIFY)]
+    decisions: [D10, D11]
+  - id: P3
+    name: Mechanics (homogenized patch on beating host)
+    inputs: [fiber field, lattice stiffness, host cyclic strain, active tension]
+    outputs: [cyclic fiber-stretch amplitude field s(x), force f2]
+    equations: [EQ-DEFGRAD, EQ-NEOHOOKE, EQ-HO-FIBER, EQ-ACTIVE, EQ-GA, EQ-FORCE]
+    libraries: [dolfinx (FEniCSx) or custom FE (decided in D20)]
+    decisions: [D20, D21, D22, D23]
+  - id: P4
+    name: Coupling (strain -> Cx43 -> conductivity)
+    inputs: [s(x), coupling parameters]
+    outputs: [relative Cx43 c(x), conductivity tensor field sigma(x)]
+    equations: [EQ-COUPLE, EQ-SIGMA-CX43, EQ-SIGMA]
+    libraries: [numpy]
+    decisions: [D24, D25, D26, D27, D28]
+  - id: P5
+    name: Electrophysiology and arrhythmia testing
+    inputs: [sigma(x), cell models, bilayer geometry, protocol grid]
+    outputs: [activation maps, outcomes per protocol, inducibility f1, CV, APD]
+    equations: [EQ-MONO, EQ-RUSHLARSEN, EQ-INDUC, EQ-CFL]
+    libraries: [custom GPU finite differences (PyTorch) verified against openCARP (decided in D15)]
+    decisions: [D12, D13, D14, D15, D16, D17, D18, D19]
+  - id: P6
+    name: Neural surrogate
+    inputs: [(x, f1, f2, intermediates) dataset]
+    outputs: [predictive mean and uncertainty for f1, f2]
+    equations: [EQ-GP]
+    libraries: [PyTorch, BoTorch EnsembleModel (VERIFY API), ONNX export]
+    decisions: [D30, D31, D33, D34, D35]
+  - id: P7
+    name: Multi-objective Bayesian optimization
+    inputs: [surrogate, evaluated designs, reference point]
+    outputs: [next batch of q designs; Pareto front; named candidates]
+    equations: [EQ-HV, EQ-QNEHVI]
+    libraries: [BoTorch qNoisyExpectedHypervolumeImprovement, pymoo NSGA-II baseline (VERIFY)]
+    decisions: [D32, D36, D37, D38, D39, D40]
+  - id: P8
+    name: Verification, sensitivity, and reporting
+    inputs: [named candidates, baselines, uncertain parameters]
+    outputs: [high-fidelity re-simulation, Sobol indices, ablations, scorecard, board figures]
+    equations: [EQ-SOBOL, EQ-CLIFF]
+    libraries: [SALib (VERIFY), scipy.stats]
+    decisions: [D41, D42, D43, D44, D45, D46, D47, D48, D49]

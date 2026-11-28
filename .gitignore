@@ -1,0 +1,26 @@
+# Myoform repo: code, registries, small results. Large data lives in the workspace's data/ folder.
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+# never commit data, imaging, secrets, transcripts, or personal files
+data/
+*.h5
+*.hdf5
+*.parquet
+*.nii
+*.nii.gz
+*.dcm
+secrets/
+.env*
+*.jsonl
+.claude/
+CLAUDE.md
+preferences.toml
+# generated
+registries/_generated/
+packaging/out/

@@ -1,0 +1,23 @@
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1        # exact release, like setup-uv (A001)
+      - uses: astral-sh/setup-uv@v10.4.0     # setup-uv publishes no floating major tag (tags API, 2026-11-27)
+      - name: Install (CPU torch on Linux via pyproject sources; GPU tests are marked and skipped)
+        run: uv sync --locked                # fails if uv.lock no longer matches pyproject.toml
+      - name: Lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Types
+        run: uv run pyright
+      - name: Registries
+        run: uv run python tools/registry/registry.py check
+      - name: Claim linter (README and app copy)
+        run: uv run python tools/registry/registry.py lint README.md
+      - name: Tests (not gpu, not slow)
+        run: uv run pytest -q -n auto

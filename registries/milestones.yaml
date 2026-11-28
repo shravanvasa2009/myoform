@@ -1,0 +1,44 @@
+# Milestones and kill switches (single source of truth for dates).
+# Read by: docs/spec/18-milestones.md, tools/report_weekly.py, the session-start hook (via
+# registries/_generated/milestones.json, written by `python tools/registry/registry.py export`).
+# Rule (D57): dates may move earlier, never later, without an UPDATES_LOG entry signed by both owners.
+code_freeze: "2026-12-31"
+garsef: "2027-02 (VERIFY exact dates on the GARSEF site; 2026 ran Feb 18-21 by grade level)"
+garsef_submission_deadline: "VERIFY - the 2025 fair's project submission deadline was Jan 23 (third-party event listing). If 2027 is similar, the board, abstract and forms are due in late January: move M7 to about Jan 17 and M8 to the deadline (HUMAN_STEPS F7)."
+
+milestones:
+  M0: {title: "Workspace set up: doctor green, /setup done, repo created, hooks self-test passes, CI green", due: "2026-11-28", track: "BOOT", proof: "python tools/doctor.py && python .claude/hooks/selftest.py"}
+  M0b: {title: "Autonomous lanes running on both PCs: supervisor, claim queue, integrator merging green reviewed PRs into dev, planner proposing tasks (D71)", due: "2026-11-30", track: "ORCH", proof: "python tools/orchestrate/supervisor.py status"}
+  M1: {title: "Contracts + stubs merged; benchmarks harnesses run", due: "2026-12-01", track: "0", proof: "uv run pytest tests/contracts -q"}
+  M2: {title: "Simulation core verified (V01 N-version, V02 convergence, V03 cells, V04 tissue CV, V13 detector controls)", due: "2026-12-12", track: "A", proof: "uv run python -m myoform.verify --suite core"}
+  M3: {title: "End-to-end loop on the simplest model (design -> fibers -> strain -> coupling -> EP -> f1,f2 -> surrogate -> qNEHVI batch)", due: "2026-12-14", track: "INT", proof: "uv run python -m myoform.pipeline.smoke --designs 8"}
+  M4: {title: "Pilot (32 designs) done; hypotheses and thresholds frozen with git tag prereg-v1", due: "2026-12-19", track: "C", proof: "git tag --list prereg-v1"}
+  M5: {title: "Surrogate held-out checks on pilot data; app demo-ready against stubs/ONNX", due: "2026-12-20", track: "C+D", proof: "uv run python -m myoform.surrogate.metrics --split pilot"}
+  M6: {title: "CODE FREEZE: all MUST features merged, tag freeze-v1; only bug fixes after", due: "2026-12-31", track: "ALL", proof: "git tag --list freeze-v1"}
+  M7: {title: "Production experiments E01-E07, E09, E11 complete; results/*.json written", due: "2027-01-24", track: "INT", proof: "uv run python -m myoform.experiments.status"}
+  M8: {title: "Board, abstract, forms, demo script, judge rehearsal x3", due: "2027-02-12", track: "OWNERS", proof: "python tools/board/scorecard.py"}
+  MD1: {title: "Core demo: Design, Prediction, Pareto, Compare and the activation animation (D-APP-13a), offline on real smoke/pilot results (D67)", due: "2026-12-15", track: "D", proof: "uv run --extra app python -m myoform_app --demo"}
+  MD2: {title: "Judge build feature-complete: every MUST app feature plus the SHOULD features that are ready, tiers 0-3 working, precompute cache built for the atlas (D68)", due: "2027-01-24", track: "D", proof: "uv run --extra app python -m myoform_app --selftest judge"}
+  MD3: {title: "App freeze for the fair: tag app-freeze-v1; only fixes with a failing test first afterwards (D68)", due: "2027-02-05", track: "D", proof: "git tag --list app-freeze-v1"}
+  ME1: {title: "Track E: imaging pipeline on public LGE-MRI (V14 passes)", due: "2026-12-14", track: "E", proof: "uv run python -m myoform.verify --suite imaging"}
+  ME1b: {title: "Track E: depth-resolved substrate in (V15 passes) - MUST land before M4 prereg freeze", due: "2026-12-08", track: "E", proof: "uv run python -m myoform.verify --suite depth"}
+  ME1c: {title: "Track E: curved-surface chart verified (V16 passes), index recorded per footprint", due: "2026-12-10", track: "E", proof: "uv run python -m myoform.verify --suite chart"}
+  ME1d: {title: "Track E: patient atlas built from every usable dataset, clinical metrics (AHA 17-segment grades, infarct size, gray-zone mass) per case, dataset cards (D69)", due: "2026-12-12", track: "E", proof: "uv run python -m myoform.verify --suite atlas"}
+  ME2: {title: "Track E: H6 tested on held-out patients (E12)", due: "2027-01-20", track: "E", proof: "test -f repo/results/e12_patient_cohort.json"}
+
+kill_switches:
+  K1: {date: "2026-12-02", condition: "GPU solver fails V01 (N-version benchmark)", fallback: "Production on openCARP or TorchCor; simulation budget halves (D15)"}
+  K2: {date: "2026-12-05", condition: "Detailed cell model costs > 3x the calibrated minimal model per design", fallback: "Calibrated minimal model in production; detailed model only for E07 (D13)"}
+  K3: {date: "2026-12-06", condition: "Thin 3D slab costs > 3x the bilayer per design", fallback: "Bilayer only; E08 on 10 designs if time allows (D09)"}
+  K4: {date: "2026-12-10", condition: "Homogenized hyperelastic mechanics not verified (V05)", fallback: "Linear anisotropic sheet with Gibson-Ashby moduli (D20, D21)"}
+  K5: {date: "2026-12-14", condition: "End-to-end loop not running on the simplest model", fallback: "Freeze new features; all sessions on integration (D57)"}
+  K6: {date: "2026-12-15", condition: "Qt desktop app not demo-ready", fallback: "Streamlit fallback app for GARSEF (D53); it must still play the activation animation as a rendered clip (D67, D-APP-14)"}
+  K7: {date: "2026-12-20", condition: "Surrogate held-out Kendall tau < 0.5", fallback: "GP surrogate or larger initial design (D31, D33)"}
+  K8: {date: "2027-01-10", condition: "E03 hypervolume not converged", fallback: "Report the trace honestly; drop the E10 stretch (D39)"}
+  K9: {date: "2027-01-15", condition: "Compute behind schedule", fallback: "E04 drops to 3 seeds x 100 evaluations (D37)"}
+  K10: {date: "2027-01-20", condition: "Track E: H6 not tested on held-out patients", fallback: "Show Track E as a working pipeline demo + future work; no H6 claim (D58)"}
+  K11: {date: "2026-12-08", condition: "V15 not passing: depth profile or four-way contact classification below threshold (most likely dataset slice thickness too coarse)", fallback: "Revert to the single-transmurality substrate (D60); keep the depth profile as a reported descriptor only; state the limitation (D64)"}
+  K12: {date: "2026-12-10", condition: "V16 not passing, or surface reconstruction not producing clean meshes across the patient set", fallback: "Flat local chart stays (D60); D64 unaffected; conformal work ships as lead future-work with partial results; the activation-on-the-heart view (D-APP-23) falls with it; the 3D heart viewport built from the labels (D-APP-21) stays, showing only cases that pass the mesh-quality gate (D65, D66, D68)"}
+  K13: {date: "2026-12-20", condition: "Tier-3 full protocol takes more than 20 min on the demo laptop (results/bench_live.json), or V17 not passing", fallback: "Tier 3 becomes a background run started at the start of a judging visit; over 45 min, tier 3 is offered only for cached configurations and the console says so; without V17 the badge is withheld (D68)"}
+  K14: {date: "2026-12-12", condition: "Fewer than two public datasets usable (license, review-committee answer, mesh-quality gate)", fallback: "Single-dataset atlas; leave-dataset-out test dropped and stated as a limitation; everything else in D69 stays"}
+  K15: {date: "2027-01-24", condition: "Judge build not feature-complete (MD2)", fallback: "Ship the MUST app features; SHOULD and COULD hidden behind feature flags in the drop order of docs/tasks/D-app.md (D68)"}

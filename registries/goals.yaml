@@ -1,0 +1,92 @@
+# Machine-readable project goals, declared inputs and declared outputs.
+# tools/coherence/check_all.py check 9 fails if any goal has no satisfying artifact,
+# or if a named artifact does not exist.
+schema_version: 1
+
+goals:
+  G-CORE-1:
+    statement: "Design scaffold architectures that lower simulated arrhythmia inducibility at matched force."
+    satisfied_by: [docs/spec/01-overview.md, docs/methodology/00_Methodology.md, registries/criteria.yaml]
+    hypotheses: [H1]
+  G-CORE-2:
+    statement: "Show that the stretch-to-Cx43 coupling changes which designs are optimal."
+    satisfied_by: [docs/spec/06-coupling.md, docs/methodology/experiments/E02_coupling_ablation.md]
+    hypotheses: [H3]
+  G-CORE-3:
+    statement: "Show the result survives the uncertainty in coupling, maturity and graft-host coupling."
+    satisfied_by: [docs/methodology/validation/V11_sensitivity_analysis_convergence.md]
+    hypotheses: [H4]
+  G-CORE-4:
+    statement: "Every reported design is manufacturable by melt electrowriting."
+    satisfied_by: [docs/spec/07-design-space.md, docs/methodology/validation/V12_manufacturability_check.md]
+  G-IO-1:
+    statement: "Take a patient's LGE-MRI as input and emit a printable, patient-specific scaffold specification."
+    satisfied_by: [docs/spec/22-patient-specific.md, docs/methodology/01_Patient_Specific_Extension.md, docs/tasks/E-imaging-patient.md]
+    hypotheses: [H6]
+  G-IO-2:
+    statement: "Deliver an offline desktop app a tissue engineer can use, with export to fiber paths, STL and a provenance report."
+    satisfied_by: [docs/spec/12-app.md, docs/tasks/D-app.md]
+  G-JUDGE-1:
+    statement: "A judge can drive the app: choose a real patient from a multi-dataset atlas, place a patch anywhere on that heart in 3D, design the scaffold, run the study's simulation live, and see every result labelled by how far it can be trusted."
+    satisfied_by: [docs/methodology/decisions/D68_judge_driven_exploration.md, docs/tasks/D-app.md, docs/spec/12-app.md, docs/methodology/validation/V17_live_simulation_equivalence_app.md]
+  G-MED-2:
+    statement: "Patient outputs speak clinical language (AHA 17-segment transmurality, infarct size, gray zone), span more than one dataset, and the arrhythmia claim matches the mechanism evidence."
+    satisfied_by: [docs/methodology/decisions/D69_atlas_and_clinical_outputs.md, docs/methodology/decisions/D70_arrhythmia_mechanism_scope.md, docs/methodology/validation/V18_clinical_construct_check.md, docs/methodology/experiments/E13_focal_source_scenario_exploratory.md]
+  G-AUTO-1:
+    statement: "The project can be built by many autonomous Claude Code lanes in parallel, finding their own next task, without loosening any quality gate."
+    satisfied_by: [docs/methodology/decisions/D71_autonomous_multi_lane_execution.md, tools/orchestrate/supervisor.py, tools/orchestrate/taskq.py, docs/tasks/ORCH-autonomy.md]
+  G-ADV-1:
+    statement: "Every bad result already has a written claim, panel and next step, and the project's evolution through its mistakes is visible to the judge."
+    satisfied_by: [docs/methodology/decisions/D72_adversity_protocol.md, docs/methodology/ADVERSITY_PLAYBOOK.md]
+  G-DEMO-1:
+    statement: "A generalist judge can see and handle a tangible product: an offline app showing an arrhythmia form and stop on real simulation output, and printed lattices whose measured stiffness difference the model predicted."
+    satisfied_by: [docs/methodology/decisions/D67_demo_priority_and_tangibles.md, docs/tasks/D-app.md, docs/competition/DEMO_SCRIPT.md, docs/tasks/B-scaffold-data.md]
+  G-B3D-1:
+    statement: "Represent where in the wall the scar sits, not only how much of it there is, because an epicardial patch couples only to tissue beneath it."
+    satisfied_by: [docs/methodology/decisions/D64_depth_resolved_substrate.md, docs/methodology/validation/V15_depth_profile_fidelity_track_e.md, docs/library/src/V9_geometry/V9_G9_Depth_Profiles_and_Coupling_Depth.md, docs/library/src/V9_geometry/V9_G10_From_LGE_To_Contact_Classes.md]
+  G-B3D-2:
+    statement: "Design the patch on the patient's curved epicardium so the realized fiber orientation is the designed one."
+    satisfied_by: [docs/methodology/decisions/D65_curved_surface_charting.md, docs/methodology/validation/V16_chart_fidelity_and_index_integrity.md, docs/library/src/V9_geometry/V9_G4_Conformal_Mapping.md]
+  G-B3D-3:
+    statement: "Guarantee no delivered design contains a point where fiber direction is undefined, and report the index for every design."
+    satisfied_by: [docs/methodology/decisions/D66_singularity_handling.md, docs/library/src/V9_geometry/V9_G7_Winding_Number_and_the_Index_Theorem.md, docs/library/src/V9_geometry/V9_G11_The_Singularity_Problem_In_Myoform.md]
+  G-CRED-1:
+    statement: "Pre-register hypotheses and thresholds before results, and report negative results honestly."
+    satisfied_by: [docs/methodology/decisions/D48_preregistration_mechanism.md, docs/methodology/decisions/D49_negative_results.md, registries/criteria.yaml]
+  G-CRED-2:
+    statement: "Every number in every document traces to the registry with a source or a VERIFY marker."
+    satisfied_by: [registries/parameters.yaml, tools/registry/registry.py, tools/coherence/check_all.py]
+  G-CRED-3:
+    statement: "Document every obstacle encountered, in depth, with real computed evidence."
+    satisfied_by: [docs/methodology/decisions/obstacles/OB000_Index_and_How_Records_Work.md, tools/obstacles/obstacles.py]
+  G-LEARN-1:
+    statement: "Both owners can explain and defend every part of the project from a precalculus and basic-biology baseline."
+    satisfied_by: [docs/library/src/V0_orientation/V0_02_Study_Plan.md, docs/BIBLE.md, docs/competition/JUDGE_DEFENSE.md]
+
+# Declared external inputs (nothing upstream produces these).
+external_inputs:
+  - "public de-identified LGE-MRI with expert labels (D59), gated on HUMAN_STEPS F3/F4"
+  - "melt electrowriting process capability envelope from the literature (D06)"
+  - "published cardiac solver benchmark problems (V01, V03)"
+
+# Declared outputs the project must emit.
+outputs:
+  - "Pareto front of printable scaffold architectures with named candidates"
+  - "patient-specific design plus contact-class map, per patient in the held-out cohort"
+  - "fiber paths CSV, STL, and a one-page provenance report (app export)"
+  - "pre-registered hypothesis results H1-H6, reported either way"
+
+# Claims that must never appear anywhere. Check 10 greps for these.
+forbidden_claims:
+  - pattern: "3D (model|heart|ventricle|simulation) of the (heart|patient)"
+    why: "The host layer is a bilayer. See D65; the accurate phrase is curved-surface patch design on a depth-resolved bilayer substrate."
+  - pattern: "fully three-dimensional"
+    why: "Same as above."
+  - pattern: "3D (heart|cardiac|ventric\\w*) (model|simulation|mesh)"
+    why: "The host layer is a bilayer. B+3D charts the patch on a curved surface; it does not make the tissue model three-dimensional."
+  - pattern: "three-dimensional (model|simulation) of the (heart|patient|ventricle)"
+    why: "Same as above, spelled out."
+  - pattern: "3D reconstruction of the (patient|heart)'?s? ?(ventricle|heart)?"
+    why: "The epicardial SURFACE is reconstructed; the tissue model is not three-dimensional."
+  - pattern: "watch (it|the graft) (grow|mature)"
+    why: "Maturity is three discrete presets (E09, D24), not a continuous trajectory. See spec 12.6."

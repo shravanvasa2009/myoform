@@ -1,0 +1,307 @@
+# Myoform parameter registry: the single source of truth for every model number.
+# Code, docs, figures, the app, and the board read values from here. Never hard-code.
+# status: verified (checked against the cited source during the build),
+#         bible (taken from the Project Bible, re-check when convenient),
+#         VERIFY (must be confirmed by the researcher agent before use in results),
+#         design (a modeling choice, justified in the named decision record),
+#         sweep (deliberately uncertain; varied in sensitivity analysis E06).
+schema_version: 1
+
+electrophysiology:
+  membrane_capacitance:
+    value: 1.0
+    unit: uF/cm^2
+    source: "Niederer et al. 2011 N-version benchmark (standard value)"
+    status: verified
+  surface_to_volume_ratio:
+    value: 1400
+    unit: 1/cm
+    source: "Niederer et al. 2011 benchmark definition"
+    status: VERIFY
+  host_sigma_intracellular_longitudinal: {value: 0.17, unit: S/m, source: "Niederer et al. 2011", status: VERIFY}
+  host_sigma_intracellular_transverse:   {value: 0.019, unit: S/m, source: "Niederer et al. 2011", status: VERIFY}
+  host_sigma_extracellular_longitudinal: {value: 0.62, unit: S/m, source: "Niederer et al. 2011", status: VERIFY}
+  host_sigma_extracellular_transverse:   {value: 0.24, unit: S/m, source: "Niederer et al. 2011", status: VERIFY}
+  monodomain_rule:
+    value: "sigma_m = sigma_i * sigma_e / (sigma_i + sigma_e) per direction"
+    source: "harmonic-mean reduction of the bidomain (Keener & Sneyd; Plonsey & Barr)"
+    status: design
+    decision: D12
+  eht_conductivity_fraction_immature:
+    value: 0.10
+    unit: fraction of healthy host
+    source: "Rosales et al. 2026 (immature EHT case)"
+    status: verified
+  eht_conductivity_fraction_mature:
+    value: 0.90
+    unit: fraction of healthy host
+    source: "Rosales et al. 2026 (mature EHT case)"
+    status: verified
+  eht_cv_reference_simulated:
+    value: 13.6
+    unit: cm/s
+    source: "Rosales et al. 2026, simulated EHT CV at central site, low conductivity"
+    status: verified
+  border_zone_conductivity_fraction:
+    value: 0.5
+    range: [0.1, 0.9]
+    unit: fraction of healthy
+    source: "common modeling choice; confirm against Rosales 2026 / Yu 2021 border-zone settings"
+    status: VERIFY
+  scar_conductivity:
+    value: 0.0
+    unit: S/m
+    source: "scar treated as non-conducting obstacle (standard)"
+    status: design
+    decision: D18
+  graft_host_coupling_scale:
+    value: 1.0
+    range: [0.05, 1.0]
+    unit: fraction of intra-graft coupling at the interface
+    source: "Gibbs et al. (computational EA study): weak coupling worsens EA; year/DOI VERIFY"
+    status: sweep
+    decision: D18
+
+protocol:
+  s1_count: {value: 4, source: "Rosales et al. 2026", status: verified}
+  s1_basic_cycle_length: {value: 600, unit: ms, source: "Rosales et al. 2026", status: verified}
+  s2_coupling_intervals: {value: [250, 265, 280, 295], unit: ms, source: "Rosales et al. 2026", status: verified}
+  stimulus_amplitude: {value: 80, unit: uA/cm^2, source: "Rosales et al. 2026", status: verified}
+  stimulus_duration: {value: 1.0, unit: ms, source: "Rosales et al. 2026", status: verified}
+  pacing_sites_min: {value: 5, source: "Rosales et al. 2026 (at least five per model)", status: verified}
+  outcome_weights:
+    value: {NR: 0.0, nsVT: 0.5, sVT: 1.0}
+    source: "0-1 inducibility score as in Rosales et al. 2026; exact weighting VERIFY"
+    status: VERIFY
+  sustained_threshold:
+    value: 2000
+    unit: ms of self-sustained activity after S2
+    source: "design choice; align with published sVT definition"
+    status: VERIFY
+    decision: D19
+
+zhuang_2000_anchor:
+  preparation: "neonatal rat ventricular myocyte monolayers on silicone membranes, linear pulsatile stretch up to 6 h"
+  cx43_percent_cell_area: {control: 0.73, "1h": 1.86, "6h": 2.02, status: verified}
+  cv_cm_per_s: {control: 27, "1h": 35, "6h": 37, status: verified}
+  stretch_amplitude: {value: 0.10, unit: fraction, status: VERIFY, note: "amplitude and frequency to confirm from the paper's methods"}
+  reversible_after_24h_relaxation: {value: false, status: verified}
+
+in_vivo_counterpoint:
+  finding: "regional stretch in vivo: longitudinal CV unchanged (55.3 -> 51.5 cm/s), transverse CV reduced (35.4 -> 28.7 cm/s); RAS-mediated"
+  source: "PMC2937061 (title/authors VERIFY)"
+  status: VERIFY
+  use: "justifies the reversed-sign branch of the coupling sensitivity analysis (D26, E06)"
+
+coupling:
+  law: "c(s) = 1 + gain * s^n / (s_half^n + s^n); g_gap = c^alpha"
+  decision: D26
+  gain: {value: 2.1, range: [-0.5, 3.0], status: sweep, note: "chosen so c(0.10) ~ 2.7, near Zhuang 6 h fold-change 2.77"}
+  s_half: {value: 0.05, range: [0.02, 0.12], unit: fraction stretch, status: sweep}
+  hill_n: {value: 2.0, range: [1.0, 4.0], status: sweep}
+  conductance_exponent_alpha:
+    value: 0.55
+    range: [0.3, 1.0]
+    status: sweep
+    note: "alpha = 2 ln(35/27) / ln(1.86/0.73) = 0.554 so CV ~ c^(alpha/2) reproduces Zhuang 1 h"
+  transverse_fraction_of_effect: {value: 0.5, range: [0.0, 1.0], status: sweep, note: "how much of the Cx43 change acts side-to-side vs end-to-end"}
+  cx43_half_life:
+    value: 1.3
+    unit: h
+    source: "Beardslee et al. 1998 (via bible)"
+    status: bible
+
+mechanics:
+  pcl_youngs_modulus: {value: 0.4, unit: GPa, range: [0.2, 0.5], source: "typical bulk PCL; VERIFY", status: VERIFY}
+  hexagonal_mew_max_biaxial_strain: {value: 0.40, source: "Castilho et al. 2018", status: verified}
+  hexagonal_vs_rudimentary_elastic_energy_ratio: {value: 40, source: "Castilho et al. 2018 abstract: hexagonal scaffolds deliver up to 40 times MORE elastic energy than rudimentary MEW fiber scaffolds", status: verified}
+  host_infarct_systolic_fiber_strain: {value: 0.05, range: [0.0, 0.12], unit: fraction (lengthening, dyskinesia), source: "VERIFY from infarct mechanics literature", status: VERIFY}
+  host_healthy_systolic_fiber_strain: {value: -0.12, range: [-0.18, -0.08], unit: fraction, source: "VERIFY", status: VERIFY}
+  eht_active_tension_peak: {value: 5.0, range: [1.0, 20.0], unit: kPa, source: "engineered-tissue range; VERIFY", status: VERIFY}
+  hydrogel_shear_modulus: {value: 1.0, range: [0.3, 5.0], unit: kPa, source: "collagen/fibrin hydrogel range; VERIFY", status: VERIFY}
+
+scaffold_design_space:
+  decision: D10
+  lattice_family: {value: [rectilinear, angle_ply, hexagonal, reentrant], status: design}
+  cell_angle_theta: {range: [-30, 60], unit: deg, status: design}
+  h_over_l: {range: [0.5, 2.5], status: design}
+  cell_size_l: {range: [200, 1000], unit: um, status: VERIFY, note: "printable range from MEW literature"}
+  fiber_diameter: {range: [5, 30], unit: um, status: VERIFY}
+  layer_rotation: {range: [0, 90], unit: deg, status: design}
+  grading_amplitude: {range: [0, 1], status: design, note: "STRETCH: spatially graded cell angle"}
+  alignment_strength_k: {value: 0.7, range: [0.3, 1.0], status: sweep, note: "how strongly cells follow struts (contact guidance)"}
+
+numerics:
+  dx_target: {value: 0.25, unit: mm, status: VERIFY, decision: D16, note: "set by convergence study V02"}
+  dt_target: {value: 0.02, unit: ms, status: VERIFY, decision: D16}
+  host_domain: {value: [60, 60], unit: mm, status: design, decision: D08}
+  patch_domain: {value: [25, 25], unit: mm, status: VERIFY, note: "clinically plausible patch size; check large-animal studies"}
+
+optimization:
+  initial_design_size: {value: 128, range: [64, 256], status: design, decision: D33}
+  batch_size_q: {value: 8, status: design, decision: D37}
+  max_full_simulations_main_run: {value: 512, status: design, decision: D37}
+  ensemble_members: {value: 5, status: design, decision: D31}
+  repeated_seeds_optimizer_comparison: {value: 5, range: [5, 10], status: design, decision: D44}
+
+statistics:
+  alpha_familywise: {value: 0.05, status: design, decision: D45}
+  bootstrap_resamples: {value: 10000, status: design, decision: D45}
+  correction: {value: holm, status: design, decision: D45}
+
+patient_substrate:
+  # Added by B+3D (D64, D65, D66). Every entry here is VERIFY or sweep by design:
+  # none of these numbers may be asserted as a single value in any document.
+  coupling_depth_epicardial:
+    value: 1.5
+    range: [0.5, 3.0]
+    unit: mm
+    status: VERIFY
+    decision: D64
+    validated_by: [V15]
+    note: "Depth beneath the epicardial surface over which the patch can couple electrotonically. Physically bounded by the ventricular space constant (order 1 mm). The central value is a placeholder until a cited source is recorded; the range is swept and V15 requires the contact-class map to be stable across it."
+  transmurality_core_cutoff:
+    value: 0.5
+    range: [0.3, 0.75]
+    status: sweep
+    decision: D60
+    note: "Fraction of wall thickness above which a point is dense transmural. Published definitions vary; swept, as in D60."
+  scar_depth_dispersion_threshold:
+    value: 0.25
+    range: [0.15, 0.40]
+    status: VERIFY
+    decision: D64
+    note: "Dispersion of the fibrosis-weighted depth distribution above which a point is flagged patchy-through-wall rather than subendocardial or subepicardial."
+  contact_classes:
+    value: ["couples_normally", "border_zone", "inexcitable_epi_over_viable_deep", "dense_transmural"]
+    status: design
+    decision: D64
+    note: "Four-way classification replacing D60's three. The third class is new and is what changes the patch footprint rule."
+
+patient_chart:
+  area_distortion_bound:
+    value: 0.15
+    range: [0.08, 0.25]
+    status: VERIFY
+    decision: D65
+    validated_by: [V16]
+    note: "Maximum admissible per-point area distortion of the conformal chart before the patch is partitioned into multiple charts with placed seams. Interacts with the manufacturability spacing bounds (D06), so it cannot be set independently of them."
+  realized_orientation_tolerance:
+    value: 5.0
+    range: [3.0, 10.0]
+    unit: deg
+    status: VERIFY
+    decision: D65
+    validated_by: [V16]
+    note: "Median angular deviation between designed and realized director fields on the curved surface. Same statistic as the diffusion-tensor-atlas comparison in D11."
+  roundtrip_error_median:
+    value: 2.0
+    unit: deg
+    status: design
+    decision: D65
+    validated_by: [V16]
+    note: "Acceptance ceiling for the median chart round-trip direction error; p95 ceiling is 5 deg."
+  order_parameter_isotropic_threshold:
+    value: 0.3
+    range: [0.2, 0.45]
+    status: VERIFY
+    decision: D66
+    note: "Alignment order parameter below which a region is printed as designed isotropic infill with a homogenized conductivity, rather than carrying an undefined director. See D66 step 4."
+  mesh_quality_min_triangle_angle:
+    value: 20.0
+    unit: deg
+    status: VERIFY
+    decision: D65
+    note: "Surface mesh quality gate before conformal mapping. A chart computed on a poor mesh distorts badly; this gate is what catches breath-hold stair-step artifacts upstream."
+
+imaging_geometry:
+  # Added by B+3D (D59, D64, V15). The in-plane figure is the one that limits transmural
+  # depth recovery; slice thickness sets longitudinal coverage only. See OB012.
+  harmonised_in_plane_pixel:
+    value: 1.25
+    unit: mm
+    status: VERIFY
+    decision: D59
+    validated_by: [V15]
+    note: "Target in-plane resolution after harmonisation. Transmural depth is resolved in the short-axis image plane, so this is the number V15's resolution stress test varies. VERIFY against the chosen dataset's actual geometry."
+  nominal_wall_thickness:
+    value: 10.0
+    range: [8.0, 12.0]
+    unit: mm
+    status: VERIFY
+    decision: D64
+    note: "Left-ventricular wall thickness used by the depth-profile worked examples and the V15 feasibility pre-check. Patient substrates use the measured local thickness; this value is for teaching figures and sizing only."
+  reference_filament_spacing:
+    value: 400
+    unit: um
+    status: design
+    decision: D06
+    note: "Reference designed inter-filament spacing used when reporting distortion-corrected realized spacing on the curved surface (D65). Not a design bound; the bounds are in scaffold_design_space."
+live_sim:
+  tier1_quick_look_target:
+    value: 60
+    unit: s
+    status: VERIFY
+    decision: D68
+    note: "Target wall-clock for one paced beat at study resolution on the demo laptop, streamed while it computes. Set from results/bench_live.json (A-LIVE-3)."
+  tier2_single_test_target:
+    value: 180
+    unit: s
+    status: VERIFY
+    decision: D68
+    note: "Target for one pacing site and one S1-S2 coupling interval at study settings."
+  tier3_full_protocol_target:
+    value: 900
+    unit: s
+    status: VERIFY
+    decision: D68
+    note: "Target for the full D19 protocol (6 sites x 4 extrastimuli) at study settings: 900 s = 15 min. K13 compares the benchmark against 20 min (foreground limit) and 45 min (cached-only limit)."
+  tier3_foreground_limit:
+    value: 1200
+    unit: s
+    status: design
+    decision: D68
+    note: "K13 threshold (1200 s = 20 min): above this, tier 3 runs in the background from the start of a judging visit."
+  tier3_cached_only_limit:
+    value: 2700
+    unit: s
+    status: design
+    decision: D68
+    note: "K13 threshold (2700 s = 45 min): above this, tier 3 is offered only for cached configurations."
+  equivalence_activation_tolerance:
+    value: 1
+    unit: ms
+    status: design
+    decision: D68
+    note: "V17: maximum allowed activation-time difference between an app tier-3 run and the pipeline run of the same configuration."
+  footprint_sizes:
+    value: [20, 25, 30]
+    unit: mm
+    status: VERIFY
+    decision: D68
+    note: "Patch side lengths the judge may choose. 25 mm is the study default; 20 and 30 mm only if the host domain (60 mm) and V16 distortion bound allow them on the case."
+atlas:
+  datasets:
+    value: [EMIDEC, MyoPS2020, LGE-Mi40]
+    unit: "-"
+    status: VERIFY
+    decision: D69
+    note: "Candidate public LGE datasets. Each needs its license, citation terms and the review-committee answer recorded in docs/research/datasets.md before download (HUMAN_STEPS F3, F4). K14 keeps at least one."
+  transmurality_grade_bins:
+    value: [0, 25, 50, 75, 100]
+    unit: "%"
+    status: design
+    decision: D69
+    note: "Standard 5-grade LGE transmurality scale per AHA segment: 0 none, 1 = 1-25%, 2 = 26-50%, 3 = 51-75%, 4 = 76-100% of wall thickness."
+  aha_segments:
+    value: 17
+    unit: "-"
+    status: design
+    decision: D69
+    note: "AHA 17-segment model for the bullseye. Datasets without RV labels get an approximate septal orientation, flagged on the case card."
+  segmentation_perturbation:
+    value: 1
+    unit: "-"
+    status: design
+    decision: D69
+    note: "Scar boundary moved this many voxels (dimensionless count) in and out to test whether the contact-class map and recommended design are fragile."

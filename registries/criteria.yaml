@@ -1,0 +1,66 @@
+# Pre-registered success criteria. FREEZE THIS FILE with a git tag (prereg-v1) before any production run.
+# Changing a threshold after the tag requires an UPDATES_LOG entry and is reported on the board.
+# Thresholds marked TBD-PILOT are set from the pilot (Track 0 benchmark) and tagged before E03 starts.
+hypotheses:
+  H1:
+    statement: "At least one Pareto-optimal Myoform design has lower inducibility than the best conventional baseline while keeping at least 90% of that baseline's force."
+    metric: "f1 difference (candidate - best baseline) at matched force"
+    threshold: "upper bound of the 95% bootstrap CI of the f1 difference < 0, and relative f1 reduction >= 30% (TBD-PILOT may lower to 20%)"
+    experiments: [E01, E03, E07]
+  H2:
+    statement: "At an equal budget of full simulations, qNEHVI reaches a higher hypervolume than random search, Sobol sampling, and NSGA-II."
+    metric: "hypervolume at 150 evaluations over 5 seeds"
+    threshold: "Holm-adjusted p < 0.05 and Cliff's delta > 0.47 (large) vs random; report all comparisons"
+    experiments: [E04]
+  H3:
+    statement: "The strain -> Cx43 coupling changes which designs are optimal."
+    metric: "Kendall tau between coupling-ON and coupling-OFF rankings of the same designs; Pareto-set overlap"
+    threshold: "Kendall tau < 0.8 OR Jaccard overlap of Pareto sets < 0.5"
+    experiments: [E02]
+  H4:
+    statement: "The advantage of the named candidates over the best baseline is robust to the uncertain coupling, maturity, and graft-host coupling."
+    metric: "fraction of the sensitivity space where the knee design beats the best baseline on f1"
+    threshold: ">= 80% of sampled parameter space (excluding the reversed-sign branch, reported separately)"
+    experiments: [E06, E08, E09, E11]
+  H5:
+    statement: "The surrogate is accurate enough to rank designs."
+    metric: "held-out Kendall tau (f1 and f2), 90% interval coverage"
+    threshold: "tau >= 0.8 on random split and >= 0.6 on region split; coverage within [0.85, 0.95]"
+    experiments: [E05, E07]
+  H6:
+    statement: "For held-out patients, a personalized scaffold is less inducible than the best generic design on that patient's MRI-derived substrate, at matched force."
+    metric: "paired f1 difference (personalized - best generic) across held-out patients; fraction helped"
+    threshold: "fraction helped >= 60% AND 95% bootstrap CI of the median paired difference < 0"
+    tier: STRETCH-PRIORITY-1
+    experiments: [E12]
+
+validation_acceptance:
+  V01: "activation times within the spread of the Niederer 2011 reference codes at dx = 0.1 mm; convergence trend matches"
+  V02: "CV and activation time change < 2% between production dx and dx/2; dt halving changes < 1%"
+  V03: "cell-model APD90 and resting potential within 5% of the reference implementation (CellML run)"
+  V04: "host CV_L 0.5-0.7 m/s and CV_L/CV_T 2-3 (VERIFY ranges); immature EHT CV within 10-20 cm/s (Rosales 2026 simulated 13.6 cm/s)"
+  V05: "mechanics patch tests exact to 1e-8; uniaxial analytic within 1%; Land 2015 problem 1 within benchmark spread (STRETCH)"
+  V06: "RVE homogenized moduli converge (< 2% change with RVE size) and follow Gibson-Ashby scaling exponents within 10%"
+  V07: "simulated monolayer under the nominal law reproduces Zhuang CV 27 -> 35 cm/s within 2 cm/s"
+  V08: "surrogate meets H5 thresholds"
+  V09: "optimizer meets H2 thresholds"
+  V10: "named candidates keep their order vs best baseline at high fidelity (E07)"
+  V11: "Sobol indices converge (CI width < 0.05) and robustness meets H4"
+  V12: "all reported designs satisfy every manufacturability inequality"
+  V13: "positive control is inducible (f1 >= 0.5) and negative control is not (f1 = 0) with the reentry detector"
+  V14: "imaging pipeline, AREA fidelity only (depth is V15, chart is V16): automated scar segmentation Dice >= 0.7 vs expert labels (if used); scar area preserved within 10% through charting; patient descriptors stable (< 10% change) under slice resampling"
+  V15: "depth profile fidelity: transmural fibrosis profile agreement within the declared tolerance (VERIFY, set before the pilot) across >= 90% of surface points; four-way contact classification agreement >= 0.80 with the inexcitable-epicardium-called-normal error rate <= 0.05; class map stable under the swept coupling-depth range (< 10% of points change class)"
+  V16: "chart fidelity and index integrity: maximum area distortion <= the declared bound (VERIFY) or the patch is partitioned; round-trip direction error median < 2 deg and p95 < 5 deg; realized-vs-designed median angular deviation <= the declared tolerance (VERIFY); index recorded for 100% of delivered designs with zero unresolved nonzero indices"
+  V17: "live-simulation equivalence: for 10 random configurations plus the four baselines, app tier-3 and pipeline runs agree on the reentry classification in all 24 branches, activation times within 1 ms, f1 identical; configuration hashes identical for identical inputs (D68)"
+  V18: "EXPLORATORY clinical construct check: report Spearman rho (gray-zone fraction vs host-only baseline f1) with bootstrap 95% CI, by dataset and pooled; predicted direction rho > 0; supportive if CI > 0 with n >= 20 (D69). No hypothesis verdict depends on it."
+
+# Exploratory endpoints (D70, D72). Directions are written before any run and frozen with prereg-v1.
+# They are reported descriptively, labelled exploratory on every figure, and never promoted to a claim.
+exploratory:
+  X1: {source: V18, statement: "Gray-zone fraction correlates positively with host-only baseline inducibility across the atlas.", predicted_direction: "rho > 0"}
+  X2: {source: E13, statement: "Architecture changes host capture by spontaneous patch beats; predicted: higher patch-host coupling raises capture at the immature preset.", predicted_direction: "capture fraction increases with coupling scale"}
+  X3: {source: E13, statement: "Ectopic beats from the patch rarely trigger reentry at the mature preset.", predicted_direction: "triggered-reentry fraction lower at mature than immature preset"}
+
+# Follow-up reserve (D72): share of the January production budget held for follow-ups named in
+# docs/methodology/ADVERSITY_PLAYBOOK.md; spent only by rule, labelled exploratory; unspent -> extra E04 seeds.
+follow_up_reserve: {share_of_production_budget: 0.15, decided_by: "ADVERSITY_PLAYBOOK outcome rows", owner_signoff: true}

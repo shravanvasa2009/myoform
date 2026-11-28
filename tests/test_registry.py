@@ -75,6 +75,7 @@ def _copy_registries(tmp_path: Path) -> Path:
     return target
 
 
+NEW_ENTRY = {"value": 1, "unit": "-", "status": "design"}
 BROKEN_PARAMETERS = [
     (lambda c: c["protocol"]["s1_count"].update(untis="-"), r"unknown keys \['untis'\]"),
     (lambda c: c["protocol"]["s1_count"].pop("unit"), r"missing keys \['unit'\]"),
@@ -84,18 +85,26 @@ BROKEN_PARAMETERS = [
     (lambda c: c["coupling"].update(gain_typo=0.5), "gain_typo: unknown key"),
     (lambda c: c["coupling"]["gain"].update(value=99.0), "outside its range"),
     (lambda c: c["coupling"]["gain"].update(range=[3.0, -0.5]), r"range must be \[low, high\]"),
-    (
-        lambda c: c["protocol"].update(notes={"value": 1, "unit": "-", "status": "design"}),
-        "notes: unknown key",
-    ),
-    (lambda c: c.update(get={"s1_count": c["protocol"]["s1_count"]}), "not named like a method"),
+    (lambda c: c["coupling"]["gain"].update(range=[float("nan"), 3.0]), "NaN or infinite"),
+    (lambda c: c["coupling"]["hill_n"].update(value="two"), "must be a number"),
+    (lambda c: c["protocol"]["s1_count"].update(unit="  "), "blank unit"),
+    (lambda c: c["protocol"]["s1_count"].update(decision="banana"), "not a decision ID"),
+    (lambda c: c["coupling"].update(decision="banana"), "not a decision ID"),
+    (lambda c: c["patient_chart"]["area_distortion_bound"].update(validated_by=["v16"]), "study IDs"),
+    (lambda c: c["in_vivo_counterpoint"].update(status="VERIFed"), "is not one of"),
+    (lambda c: c["protocol"].update(notes=NEW_ENTRY), "not an attribute of ParameterGroup"),
+    (lambda c: c["protocol"].update(_s1_count=NEW_ENTRY), "must be an identifier"),
+    (lambda c: c["protocol"].update({"s1-count": NEW_ENTRY}), "must be an identifier"),
+    (lambda c: c["protocol"].update({True: NEW_ENTRY}), "True at line .* is not a string"),
+    (lambda c: c.update(get={"s1_count": NEW_ENTRY}), "not an attribute of Parameters"),
     (lambda c: c.update(schema_version=2), "schema_version"),
+    (lambda c: c.update(schema_version=True), "schema_version"),
 ]
 
 
 @pytest.mark.parametrize(("edit", "message"), BROKEN_PARAMETERS)
 def test_broken_parameters_file_raises(tmp_path: Path, edit: Callable[[Any], None], message: str) -> None:
-    """A typo, missing field, wrong type, bad range or shadowing name in parameters.yaml fails the load."""
+    """A typo, missing field, wrong type, bad range, bad ID or bad name in parameters.yaml fails the load."""
     target = _copy_registries(tmp_path)
     content = _raw("parameters")
     edit(content)
@@ -114,6 +123,14 @@ def test_duplicate_key_raises(tmp_path: Path) -> None:
         registry.load(target)
 
 
+def test_yaml_syntax_error_names_the_file(tmp_path: Path) -> None:
+    """A YAML syntax error surfaces as RegistryError with the file name."""
+    target = _copy_registries(tmp_path)
+    (target / "parameters.yaml").write_text("protocol: {s1_count: [", encoding="utf-8")
+    with pytest.raises(registry.RegistryError, match=r"parameters\.yaml: "):
+        registry.load(target)
+
+
 def test_values_are_typed() -> None:
     """Ranges load as floats and list values as tuples."""
     loaded = registry.load().parameters
@@ -125,6 +142,7 @@ def test_registry_is_cached_and_read_only() -> None:
     """One load per process; loaded records and tables cannot be changed in place."""
     loaded = registry.load()
     assert registry.load() is loaded
+    assert registry.load(registry.REGISTRIES_DIR.parent / "registries") is loaded
     with pytest.raises(dataclasses.FrozenInstanceError):
         loaded.parameters.protocol.s1_count.value = 0  # type: ignore[misc]
     with pytest.raises(TypeError):

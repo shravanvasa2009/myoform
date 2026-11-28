@@ -25,6 +25,7 @@ electrophysiology:
   monodomain_rule:
     value: "sigma_m = sigma_i * sigma_e / (sigma_i + sigma_e) per direction"
     source: "harmonic-mean reduction of the bidomain (Keener & Sneyd; Plonsey & Barr)"
+    unit: "-"
     status: design
     decision: D12
   eht_conductivity_fraction_immature:
@@ -63,15 +64,16 @@ electrophysiology:
     decision: D18
 
 protocol:
-  s1_count: {value: 4, source: "Rosales et al. 2026", status: verified}
+  s1_count: {value: 4, source: "Rosales et al. 2026", unit: "-", status: verified}
   s1_basic_cycle_length: {value: 600, unit: ms, source: "Rosales et al. 2026", status: verified}
   s2_coupling_intervals: {value: [250, 265, 280, 295], unit: ms, source: "Rosales et al. 2026", status: verified}
   stimulus_amplitude: {value: 80, unit: uA/cm^2, source: "Rosales et al. 2026", status: verified}
   stimulus_duration: {value: 1.0, unit: ms, source: "Rosales et al. 2026", status: verified}
-  pacing_sites_min: {value: 5, source: "Rosales et al. 2026 (at least five per model)", status: verified}
+  pacing_sites_min: {value: 5, source: "Rosales et al. 2026 (at least five per model)", unit: "-", status: verified}
   outcome_weights:
     value: {NR: 0.0, nsVT: 0.5, sVT: 1.0}
     source: "0-1 inducibility score as in Rosales et al. 2026; exact weighting VERIFY"
+    unit: "-"
     status: VERIFY
   sustained_threshold:
     value: 2000
@@ -82,10 +84,10 @@ protocol:
 
 zhuang_2000_anchor:
   preparation: "neonatal rat ventricular myocyte monolayers on silicone membranes, linear pulsatile stretch up to 6 h"
-  cx43_percent_cell_area: {control: 0.73, "1h": 1.86, "6h": 2.02, status: verified}
-  cv_cm_per_s: {control: 27, "1h": 35, "6h": 37, status: verified}
+  cx43_percent_cell_area: {value: {control: 0.73, "1h": 1.86, "6h": 2.02}, unit: "%", status: verified}
+  cv_cm_per_s: {value: {control: 27, "1h": 35, "6h": 37}, unit: cm/s, status: verified}
   stretch_amplitude: {value: 0.10, unit: fraction, status: VERIFY, note: "amplitude and frequency to confirm from the paper's methods"}
-  reversible_after_24h_relaxation: {value: false, status: verified}
+  reversible_after_24h_relaxation: {value: false, unit: "-", status: verified}
 
 in_vivo_counterpoint:
   finding: "regional stretch in vivo: longitudinal CV unchanged (55.3 -> 51.5 cm/s), transverse CV reduced (35.4 -> 28.7 cm/s); RAS-mediated"
@@ -96,15 +98,16 @@ in_vivo_counterpoint:
 coupling:
   law: "c(s) = 1 + gain * s^n / (s_half^n + s^n); g_gap = c^alpha"
   decision: D26
-  gain: {value: 2.1, range: [-0.5, 3.0], status: sweep, note: "chosen so c(0.10) ~ 2.7, near Zhuang 6 h fold-change 2.77"}
+  gain: {value: 2.1, range: [-0.5, 3.0], unit: "-", status: sweep, note: "chosen so c(0.10) ~ 2.7, near Zhuang 6 h fold-change 2.77"}
   s_half: {value: 0.05, range: [0.02, 0.12], unit: fraction stretch, status: sweep}
-  hill_n: {value: 2.0, range: [1.0, 4.0], status: sweep}
+  hill_n: {value: 2.0, range: [1.0, 4.0], unit: "-", status: sweep}
   conductance_exponent_alpha:
     value: 0.55
     range: [0.3, 1.0]
+    unit: "-"
     status: sweep
     note: "alpha = 2 ln(35/27) / ln(1.86/0.73) = 0.554 so CV ~ c^(alpha/2) reproduces Zhuang 1 h"
-  transverse_fraction_of_effect: {value: 0.5, range: [0.0, 1.0], status: sweep, note: "how much of the Cx43 change acts side-to-side vs end-to-end"}
+  transverse_fraction_of_effect: {value: 0.5, range: [0.0, 1.0], unit: "-", status: sweep, note: "how much of the Cx43 change acts side-to-side vs end-to-end"}
   cx43_half_life:
     value: 1.3
     unit: h
@@ -113,23 +116,23 @@ coupling:
 
 mechanics:
   pcl_youngs_modulus: {value: 0.4, unit: GPa, range: [0.2, 0.5], source: "typical bulk PCL; VERIFY", status: VERIFY}
-  hexagonal_mew_max_biaxial_strain: {value: 0.40, source: "Castilho et al. 2018", status: verified}
-  hexagonal_vs_rudimentary_elastic_energy_ratio: {value: 40, source: "Castilho et al. 2018 abstract: hexagonal scaffolds deliver up to 40 times MORE elastic energy than rudimentary MEW fiber scaffolds", status: verified}
-  host_infarct_systolic_fiber_strain: {value: 0.05, range: [0.0, 0.12], unit: fraction (lengthening, dyskinesia), source: "VERIFY from infarct mechanics literature", status: VERIFY}
+  hexagonal_mew_max_biaxial_strain: {value: 0.40, source: "Castilho et al. 2018", unit: "-", status: verified}
+  hexagonal_vs_rudimentary_elastic_energy_ratio: {value: 40, source: "Castilho et al. 2018 abstract: hexagonal scaffolds deliver up to 40 times MORE elastic energy than rudimentary MEW fiber scaffolds", unit: "-", status: verified}
+  host_infarct_systolic_fiber_strain: {value: 0.05, range: [0.0, 0.12], unit: "fraction (lengthening, dyskinesia)", source: "VERIFY from infarct mechanics literature", status: VERIFY}
   host_healthy_systolic_fiber_strain: {value: -0.12, range: [-0.18, -0.08], unit: fraction, source: "VERIFY", status: VERIFY}
   eht_active_tension_peak: {value: 5.0, range: [1.0, 20.0], unit: kPa, source: "engineered-tissue range; VERIFY", status: VERIFY}
   hydrogel_shear_modulus: {value: 1.0, range: [0.3, 5.0], unit: kPa, source: "collagen/fibrin hydrogel range; VERIFY", status: VERIFY}
 
 scaffold_design_space:
   decision: D10
-  lattice_family: {value: [rectilinear, angle_ply, hexagonal, reentrant], status: design}
+  lattice_family: {value: [rectilinear, angle_ply, hexagonal, reentrant], unit: "-", status: design}
   cell_angle_theta: {range: [-30, 60], unit: deg, status: design}
-  h_over_l: {range: [0.5, 2.5], status: design}
+  h_over_l: {range: [0.5, 2.5], unit: "-", status: design}
   cell_size_l: {range: [200, 1000], unit: um, status: VERIFY, note: "printable range from MEW literature"}
   fiber_diameter: {range: [5, 30], unit: um, status: VERIFY}
   layer_rotation: {range: [0, 90], unit: deg, status: design}
-  grading_amplitude: {range: [0, 1], status: design, note: "STRETCH: spatially graded cell angle"}
-  alignment_strength_k: {value: 0.7, range: [0.3, 1.0], status: sweep, note: "how strongly cells follow struts (contact guidance)"}
+  grading_amplitude: {range: [0, 1], unit: "-", status: design, note: "STRETCH: spatially graded cell angle"}
+  alignment_strength_k: {value: 0.7, range: [0.3, 1.0], unit: "-", status: sweep, note: "how strongly cells follow struts (contact guidance)"}
 
 numerics:
   dx_target: {value: 0.25, unit: mm, status: VERIFY, decision: D16, note: "set by convergence study V02"}
@@ -138,16 +141,16 @@ numerics:
   patch_domain: {value: [25, 25], unit: mm, status: VERIFY, note: "clinically plausible patch size; check large-animal studies"}
 
 optimization:
-  initial_design_size: {value: 128, range: [64, 256], status: design, decision: D33}
-  batch_size_q: {value: 8, status: design, decision: D37}
-  max_full_simulations_main_run: {value: 512, status: design, decision: D37}
-  ensemble_members: {value: 5, status: design, decision: D31}
-  repeated_seeds_optimizer_comparison: {value: 5, range: [5, 10], status: design, decision: D44}
+  initial_design_size: {value: 128, range: [64, 256], unit: "-", status: design, decision: D33}
+  batch_size_q: {value: 8, unit: "-", status: design, decision: D37}
+  max_full_simulations_main_run: {value: 512, unit: "-", status: design, decision: D37}
+  ensemble_members: {value: 5, unit: "-", status: design, decision: D31}
+  repeated_seeds_optimizer_comparison: {value: 5, range: [5, 10], unit: "-", status: design, decision: D44}
 
 statistics:
-  alpha_familywise: {value: 0.05, status: design, decision: D45}
-  bootstrap_resamples: {value: 10000, status: design, decision: D45}
-  correction: {value: holm, status: design, decision: D45}
+  alpha_familywise: {value: 0.05, unit: "-", status: design, decision: D45}
+  bootstrap_resamples: {value: 10000, unit: "-", status: design, decision: D45}
+  correction: {value: holm, unit: "-", status: design, decision: D45}
 
 patient_substrate:
   # Added by B+3D (D64, D65, D66). Every entry here is VERIFY or sweep by design:
@@ -163,17 +166,20 @@ patient_substrate:
   transmurality_core_cutoff:
     value: 0.5
     range: [0.3, 0.75]
+    unit: "-"
     status: sweep
     decision: D60
     note: "Fraction of wall thickness above which a point is dense transmural. Published definitions vary; swept, as in D60."
   scar_depth_dispersion_threshold:
     value: 0.25
     range: [0.15, 0.40]
+    unit: "-"
     status: VERIFY
     decision: D64
     note: "Dispersion of the fibrosis-weighted depth distribution above which a point is flagged patchy-through-wall rather than subendocardial or subepicardial."
   contact_classes:
     value: ["couples_normally", "border_zone", "inexcitable_epi_over_viable_deep", "dense_transmural"]
+    unit: "-"
     status: design
     decision: D64
     note: "Four-way classification replacing D60's three. The third class is new and is what changes the patch footprint rule."
@@ -182,6 +188,7 @@ patient_chart:
   area_distortion_bound:
     value: 0.15
     range: [0.08, 0.25]
+    unit: "-"
     status: VERIFY
     decision: D65
     validated_by: [V16]
@@ -204,6 +211,7 @@ patient_chart:
   order_parameter_isotropic_threshold:
     value: 0.3
     range: [0.2, 0.45]
+    unit: "-"
     status: VERIFY
     decision: D66
     note: "Alignment order parameter below which a region is printed as designed isotropic infill with a homogenized conductivity, rather than carrying an undefined director. See D66 step 4."

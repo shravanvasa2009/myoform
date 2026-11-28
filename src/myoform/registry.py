@@ -33,6 +33,10 @@ PARAMETERS_SCHEMA_VERSION = 1
 DECISION_ID = re.compile(r"D\d{2,}")
 VALIDATION_ID = re.compile(r"V\d{2,}")
 GOALS_SCHEMA_VERSION = 1
+# Closed value sets as they appear in the files; a new value is a deliberate loader change.
+Tier = Literal["MUST", "SHOULD-EXPLORATORY", "STRETCH", "STRETCH-PRIORITY-1"]
+ClaimStatus = Literal["supported", "pending"]
+DecisionStatus = Literal["chosen", "bench"]
 _EMPTY: Mapping[str, Any] = types.MappingProxyType({})
 
 
@@ -109,7 +113,7 @@ class Experiment:
 
     id: str
     title: str
-    tier: str
+    tier: Tier
     hypotheses: tuple[str, ...]
     dependent_variables: tuple[str, ...]
     analysis: str
@@ -129,7 +133,7 @@ class Hypothesis:
     metric: str
     threshold: str
     experiments: tuple[str, ...]
-    tier: str | None = None
+    tier: Tier | None = None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -150,6 +154,12 @@ class FollowUpReserve:
     decided_by: str
     owner_signoff: bool
 
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.share_of_production_budget <= 1.0:
+            raise RegistryError(
+                f"share_of_production_budget {self.share_of_production_budget} is not in [0, 1]"
+            )
+
 
 @dataclasses.dataclass(frozen=True)
 class Criteria:
@@ -162,13 +172,29 @@ class Criteria:
 
 
 @dataclasses.dataclass(frozen=True)
+class Evidence:
+    """Where a claim's support lives; at least one pointer is required."""
+
+    citation: str | None = None
+    literature_search: str | None = None
+    results: str | None = None
+    figure: str | None = None
+    data: str | None = None
+    record: str | None = None
+
+    def __post_init__(self) -> None:
+        if not any(getattr(self, field.name) for field in dataclasses.fields(self)):
+            raise RegistryError("evidence names no pointer")
+
+
+@dataclasses.dataclass(frozen=True)
 class Claim:
     """A claim of claims.yaml with its evidence pointers."""
 
     id: str
     text: str
-    evidence: Mapping[str, str]
-    status: str
+    evidence: Evidence
+    status: ClaimStatus
     note: str | None = None
 
 
@@ -242,6 +268,12 @@ class ForbiddenClaim:
     pattern: str
     why: str
 
+    def __post_init__(self) -> None:
+        try:
+            re.compile(self.pattern)
+        except re.error as err:
+            raise RegistryError(f"pattern {self.pattern!r} is not a valid regular expression: {err}") from err
+
 
 @dataclasses.dataclass(frozen=True)
 class Goals:
@@ -255,21 +287,46 @@ class Goals:
 
 
 @dataclasses.dataclass(frozen=True)
+class Scores:
+    """An option's 1-5 scores on the six decision criteria (tools/registry/registry.py WEIGHTS)."""
+
+    validity: int
+    defensibility: int
+    deadline: int
+    cost: int
+    ease: int
+    precedent: int
+
+
+@dataclasses.dataclass(frozen=True)
+class Option:
+    """One scored option of a decision."""
+
+    name: str
+    scores: Scores
+    weighted: float
+
+
+@dataclasses.dataclass(frozen=True)
 class Decision:
-    """One decision of decisions.yaml (exported from the D-file front matter); options stay raw."""
+    """One decision of decisions.yaml, exported from the D-file front matter."""
 
     id: str
     group: str
     title: str
     question: str
-    status: str
+    status: DecisionStatus
     depends_on: tuple[str, ...]
     choice: str
     choice_option: str
-    options: tuple[Mapping[str, Any], ...]
+    options: tuple[Option, ...]
     code: str
     file: str
     validated_by: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.choice_option not in {option.name for option in self.options}:
+            raise RegistryError(f"choice_option {self.choice_option!r} names none of the options")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -395,11 +452,15 @@ def _coerce(raw: Any, hint: Any, where: str) -> Any:
                 for key, item in raw.items()
             }
         )
-    if hint is dt.date and isinstance(raw, str):
-        try:
-            return dt.date.fromisoformat(raw)
-        except ValueError as err:
-            raise RegistryError(f"{where}: {raw!r} is not an ISO date") from err
+    if hint is dt.date:
+        if isinstance(raw, dt.date) and not isinstance(raw, dt.datetime):
+            return raw
+        if isinstance(raw, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+            try:
+                return dt.date.fromisoformat(raw)
+            except ValueError as err:
+                raise RegistryError(f"{where}: {raw!r} is not a calendar date") from err
+        raise RegistryError(f"{where}: {raw!r} is not an ISO date (YYYY-MM-DD)")
     if hint is float and isinstance(raw, int) and not isinstance(raw, bool):
         return float(raw)
     if not isinstance(raw, hint) or (hint is not bool and isinstance(raw, bool)):
@@ -432,7 +493,11 @@ def _build[T: _Dataclass](cls: type[T], raw: Any, where: str, **derived: Any) ->
     if missing:
         raise RegistryError(f"{where}: missing keys {missing}")
     hints = _hints(cls)
-    return cls(**{key: _coerce(item, hints[key], f"{where}.{key}") for key, item in merged.items()})
+    coerced = {key: _coerce(item, hints[key], f"{where}.{key}") for key, item in merged.items()}
+    try:
+        return cls(**coerced)
+    except RegistryError as err:
+        raise RegistryError(f"{where}: {err}") from err
 
 
 def _parameter(raw: dict[str, Any], group_name: str, name: str) -> Parameter:
@@ -511,17 +576,53 @@ def _load(registries_dir: Path) -> Registry:
     pipeline = read("pipeline")
     if not isinstance(pipeline, dict) or set(pipeline) != {"phases"}:
         raise RegistryError("pipeline: expected exactly one key, phases")
-    return Registry(
+    phases: tuple[Phase, ...] = _coerce(pipeline["phases"], tuple[Phase, ...], "pipeline.phases")
+    phase_ids = [phase.id for phase in phases]
+    if len(set(phase_ids)) != len(phase_ids):
+        raise RegistryError(f"pipeline.phases: duplicate phase IDs in {phase_ids}")
+    loaded = Registry(
         parameters=_parameters(read("parameters")),
         equations=_coerce(read("equations"), Mapping[str, Equation], "equations"),
         experiments=_coerce(read("experiments"), Mapping[str, Experiment], "experiments"),
         criteria=_build(Criteria, read("criteria"), "criteria"),
         claims=_build(Claims, read("claims"), "claims"),
         milestones=_build(Milestones, read("milestones"), "milestones"),
-        pipeline=_coerce(pipeline["phases"], tuple[Phase, ...], "pipeline.phases"),
+        pipeline=phases,
         goals=goals,
         decisions=_coerce(read("decisions"), Mapping[str, Decision], "decisions"),
     )
+    _check_references(loaded)
+    return loaded
+
+
+def _check_references(loaded: Registry) -> None:
+    """Every ID one registry cites must exist in the registry that defines it."""
+    studies = set(loaded.criteria.validation_acceptance) | set(loaded.experiments)
+    hypotheses, decisions = loaded.criteria.hypotheses, loaded.decisions
+    group_decisions = (
+        (f"parameters.{group.name}", (group.notes["decision"],))
+        for group in loaded.parameters.groups.values()
+        if "decision" in group.notes
+    )
+    cited: list[tuple[str, tuple[str, ...], Mapping[str, Any] | set[str]]] = [
+        *(
+            (f"parameters.{p.path}", (p.decision,) if p.decision else (), decisions)
+            for p in loaded.parameters
+        ),
+        *((where, ids, decisions) for where, ids in group_decisions),
+        *((f"parameters.{p.path}", p.validated_by, studies) for p in loaded.parameters),
+        *((f"criteria.hypotheses.{h.id}", h.experiments, loaded.experiments) for h in hypotheses.values()),
+        *((f"experiments.{e.id}", e.hypotheses, hypotheses) for e in loaded.experiments.values()),
+        *((f"decisions.{d.id}", d.depends_on, decisions) for d in decisions.values()),
+        *((f"decisions.{d.id}", d.validated_by, studies) for d in decisions.values()),
+        *((f"pipeline.{ph.id}", ph.equations, loaded.equations) for ph in loaded.pipeline),
+        *((f"pipeline.{ph.id}", ph.decisions, decisions) for ph in loaded.pipeline),
+        *((f"goals.{g.id}", g.hypotheses, hypotheses) for g in loaded.goals.goals.values()),
+    ]
+    for where, ids, known in cited:
+        missing = [ref for ref in ids if ref not in known]
+        if missing:
+            raise RegistryError(f"{where}: cites unknown IDs {missing}")
 
 
 # Typed module attributes resolved on first use by __getattr__ (PEP 562): `registry.parameters` reads the

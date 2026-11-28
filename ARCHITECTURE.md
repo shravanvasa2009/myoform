@@ -34,5 +34,5 @@ design (lattice params) ─▶ fibers (orientation tensor) ─▶ lattice (homog
 | `imaging`, `patient` | E | `load_case(path) -> Substrate`, `patient_descriptor(substrate) -> p` |
 | `myoform_app` | D | reads ONNX models + results/; queues full simulations through `pipeline` |
 
-Every public function cites its equation ID (registries/equations.yaml) and decision ID (D01-D63) in a
+Every public function cites its equation ID (registries/equations.yaml) and decision ID (Dxx, registries/decisions.yaml) in a
 why-comment. Units: mm, ms, mV, uA/cm^2, mS/cm.

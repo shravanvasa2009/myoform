@@ -29,11 +29,11 @@ uv run pytest                             # fast tests (GPU and slow tests: -m g
 | `src/myoform_app/` | Windows desktop app (PySide6 + PyVista) |
 | `registries/` | single source of truth: parameters, equations, experiments, hypotheses and thresholds, claims, references |
 | `verify/` | verification against external benchmarks (N-version, analytic mechanics, Zhuang 2000) |
-| `experiments/` | run specifications E01-E12 |
+| `experiments/` | run specifications, one per experiment in `registries/experiments.yaml` |
 | `results/` | numbers and figures written only by code, each with a run ID and git hash |
 | `models/` | exported surrogate models (ONNX) with a manifest |
 
-Pre-registration: hypotheses and thresholds were frozen with git tag `prereg-v1` before production runs.
+Pre-registration: hypotheses and thresholds will be frozen with git tag `prereg-v1` before production runs.
 
 ## AI use
 

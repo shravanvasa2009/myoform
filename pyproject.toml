@@ -36,6 +36,7 @@ dev = ["pytest>=8.2", "pytest-xdist>=3.6", "hypothesis>=6.100", "ruff>=0.6", "py
 
 [tool.uv]
 default-groups = ["dev"]
+required-version = "==0.11.21"   # CI's setup-uv reads this, so CI resolves with the same uv as PC 1 (A001)
 
 # PyTorch: CUDA 12.8 wheels on Windows (RTX 50-series, sm_120), CPU wheels on Linux CI, one lockfile.
 # Per-platform sources follow https://docs.astral.sh/uv/guides/integration/pytorch/; UV_TORCH_BACKEND only

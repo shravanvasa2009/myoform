@@ -7,10 +7,10 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7            # latest major per github.com/actions/checkout/releases (2026-11-27)
+      - uses: actions/checkout@v7.0.1        # exact release, like setup-uv (A001)
       - uses: astral-sh/setup-uv@v10.4.0     # setup-uv publishes no floating major tag (tags API, 2026-11-27)
       - name: Install (CPU torch on Linux via pyproject sources; GPU tests are marked and skipped)
-        run: uv sync --frozen
+        run: uv sync --locked                # fails if uv.lock no longer matches pyproject.toml
       - name: Lint
         run: uv run ruff check . && uv run ruff format --check .
       - name: Types

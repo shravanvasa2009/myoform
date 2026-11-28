@@ -1,4 +1,4 @@
-"""Typed, cached, strict access to the registries/*.yaml files (T0-1, D48).
+"""Typed, cached, strict access to every registries/*.yaml file (T0-1, D48).
 
 Every model number lives in a registry; code reads it here instead of typing it. Unknown keys raise twice
 over: at load (a misspelled field in a registry file) and at lookup (a misspelled name in code), so a typo
@@ -11,6 +11,7 @@ can never fall back to a default. Usage, as in docs/spec/17-code-style.md:
 from __future__ import annotations
 
 import dataclasses
+import datetime as dt
 import difflib
 import functools
 import types
@@ -27,6 +28,8 @@ Status = Literal["verified", "bible", "VERIFY", "design", "sweep"]
 # String fields that describe a parameter group (e.g. coupling.law) rather than being parameters.
 GROUP_NOTE_KEYS = frozenset({"decision", "law", "preparation", "finding", "source", "status", "use"})
 PARAMETERS_SCHEMA_VERSION = 1
+GOALS_SCHEMA_VERSION = 1
+_EMPTY: Mapping[str, Any] = types.MappingProxyType({})
 
 
 class RegistryError(ValueError):
@@ -85,10 +88,199 @@ class Parameters:
 
 
 @dataclasses.dataclass(frozen=True)
+class Equation:
+    """One entry of equations.yaml; code cites its ID next to the implementation."""
+
+    id: str
+    name: str
+    latex: str
+    used_in: tuple[str, ...]
+    symbols: Mapping[str, str] = _EMPTY
+    note: str | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class Experiment:
+    """One run specification of experiments.yaml (E01...)."""
+
+    id: str
+    title: str
+    tier: str
+    hypotheses: tuple[str, ...]
+    dependent_variables: tuple[str, ...]
+    analysis: str
+    purpose: str | None = None
+    independent_variable: str | None = None
+    controls: str | None = None
+    n: str | None = None
+    procedure: str | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class Hypothesis:
+    """A pre-registered hypothesis of criteria.yaml (H1...)."""
+
+    id: str
+    statement: str
+    metric: str
+    threshold: str
+    experiments: tuple[str, ...]
+    tier: str | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class Exploratory:
+    """An exploratory endpoint of criteria.yaml (X1...), never promoted to a claim (D70, D72)."""
+
+    id: str
+    source: str
+    statement: str
+    predicted_direction: str
+
+
+@dataclasses.dataclass(frozen=True)
+class FollowUpReserve:
+    """The production-budget share held for playbook follow-ups (D72)."""
+
+    share_of_production_budget: float
+    decided_by: str
+    owner_signoff: bool
+
+
+@dataclasses.dataclass(frozen=True)
+class Criteria:
+    """registries/criteria.yaml: hypotheses, validation acceptance (V01...), exploratory endpoints."""
+
+    hypotheses: Mapping[str, Hypothesis]
+    validation_acceptance: Mapping[str, str]
+    exploratory: Mapping[str, Exploratory]
+    follow_up_reserve: FollowUpReserve
+
+
+@dataclasses.dataclass(frozen=True)
+class Claim:
+    """A claim of claims.yaml with its evidence pointers."""
+
+    id: str
+    text: str
+    evidence: Mapping[str, str]
+    status: str
+    note: str | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class Claims:
+    """registries/claims.yaml: guarded words and the claims that may use them."""
+
+    guarded_words: tuple[str, ...]
+    claims: Mapping[str, Claim]
+
+
+@dataclasses.dataclass(frozen=True)
+class Milestone:
+    """A dated milestone with its proof command."""
+
+    id: str
+    title: str
+    due: dt.date
+    track: str
+    proof: str
+
+
+@dataclasses.dataclass(frozen=True)
+class KillSwitch:
+    """A dated kill switch: if `condition` holds on `date`, `fallback` applies."""
+
+    id: str
+    date: dt.date
+    condition: str
+    fallback: str
+
+
+@dataclasses.dataclass(frozen=True)
+class Milestones:
+    """registries/milestones.yaml."""
+
+    code_freeze: dt.date
+    garsef: str
+    garsef_submission_deadline: str
+    milestones: Mapping[str, Milestone]
+    kill_switches: Mapping[str, KillSwitch]
+
+
+@dataclasses.dataclass(frozen=True)
+class Phase:
+    """One phase of pipeline.yaml with its equations, libraries and decisions."""
+
+    id: str
+    name: str
+    inputs: tuple[str, ...]
+    outputs: tuple[str, ...]
+    equations: tuple[str, ...]
+    libraries: tuple[str, ...]
+    decisions: tuple[str, ...]
+
+
+@dataclasses.dataclass(frozen=True)
+class Goal:
+    """A project goal and the IDs that satisfy it."""
+
+    id: str
+    statement: str
+    satisfied_by: tuple[str, ...]
+    hypotheses: tuple[str, ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
+class ForbiddenClaim:
+    """A phrase pattern that may never appear in project text, and why."""
+
+    pattern: str
+    why: str
+
+
+@dataclasses.dataclass(frozen=True)
+class Goals:
+    """registries/goals.yaml."""
+
+    schema_version: int
+    goals: Mapping[str, Goal]
+    external_inputs: tuple[str, ...]
+    outputs: tuple[str, ...]
+    forbidden_claims: tuple[ForbiddenClaim, ...]
+
+
+@dataclasses.dataclass(frozen=True)
+class Decision:
+    """One decision of decisions.yaml (exported from the D-file front matter); options stay raw."""
+
+    id: str
+    group: str
+    title: str
+    question: str
+    status: str
+    depends_on: tuple[str, ...]
+    choice: str
+    choice_option: str
+    options: tuple[Mapping[str, Any], ...]
+    code: str
+    file: str
+    validated_by: tuple[str, ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
 class Registry:
     """Every registry file, validated; one field per registries/*.yaml stem."""
 
     parameters: Parameters
+    equations: Mapping[str, Equation]
+    experiments: Mapping[str, Experiment]
+    criteria: Criteria
+    claims: Claims
+    milestones: Milestones
+    pipeline: tuple[Phase, ...]
+    goals: Goals
+    decisions: Mapping[str, Decision]
 
 
 class _Dataclass(Protocol):
@@ -143,11 +335,17 @@ def _freeze(node: Any) -> Any:
     return node
 
 
+def _is_record(hint: Any) -> bool:
+    return isinstance(hint, type) and dataclasses.is_dataclass(hint)
+
+
 def _coerce(raw: Any, hint: Any, where: str) -> Any:
     """Check `raw` against a field's type hint and return it frozen (lists -> tuples, dicts -> mappings)."""
     origin, args = typing.get_origin(hint), typing.get_args(hint)
     if hint is Any:
         return _freeze(raw)
+    if _is_record(hint):
+        return _build(hint, raw, where)
     if origin in (types.UnionType, typing.Union):
         if raw is None and type(None) in args:
             return None
@@ -160,6 +358,24 @@ def _coerce(raw: Any, hint: Any, where: str) -> Any:
         if not isinstance(raw, list):
             raise RegistryError(f"{where}: expected a list, got {type(raw).__name__}")
         return tuple(_coerce(item, args[0], f"{where}[{i}]") for i, item in enumerate(raw))
+    if origin is Mapping:
+        if not isinstance(raw, dict):
+            raise RegistryError(f"{where}: expected a mapping, got {type(raw).__name__}")
+        # Records keyed by their ID (EQ-MONO, E01, M1...) carry the key as their `id` field.
+        keyed = _is_record(args[1]) and "id" in _hints(args[1])
+        return types.MappingProxyType(
+            {
+                _coerce(key, args[0], f"{where} key"): _build(args[1], item, f"{where}.{key}", id=key)
+                if keyed
+                else _coerce(item, args[1], f"{where}.{key}")
+                for key, item in raw.items()
+            }
+        )
+    if hint is dt.date and isinstance(raw, str):
+        try:
+            return dt.date.fromisoformat(raw)
+        except ValueError as err:
+            raise RegistryError(f"{where}: {raw!r} is not an ISO date") from err
     if hint is float and isinstance(raw, int) and not isinstance(raw, bool):
         return float(raw)
     if not isinstance(raw, hint) or (hint is not bool and isinstance(raw, bool)):
@@ -241,12 +457,40 @@ def _parameters(raw: Any) -> Parameters:
 @functools.cache
 def load(registries_dir: Path = REGISTRIES_DIR) -> Registry:
     """Read and validate every registry file in `registries_dir`, once per process and directory."""
-    return Registry(parameters=_parameters(_read(registries_dir / "parameters.yaml")))
+
+    def read(stem: str) -> Any:
+        return _read(registries_dir / f"{stem}.yaml")
+
+    goals = _build(Goals, read("goals"), "goals")
+    if goals.schema_version != GOALS_SCHEMA_VERSION:
+        raise RegistryError(f"goals: this loader reads schema_version {GOALS_SCHEMA_VERSION}")
+    pipeline = read("pipeline")
+    if not isinstance(pipeline, dict) or set(pipeline) != {"phases"}:
+        raise RegistryError("pipeline: expected exactly one key, phases")
+    return Registry(
+        parameters=_parameters(read("parameters")),
+        equations=_coerce(read("equations"), Mapping[str, Equation], "equations"),
+        experiments=_coerce(read("experiments"), Mapping[str, Experiment], "experiments"),
+        criteria=_build(Criteria, read("criteria"), "criteria"),
+        claims=_build(Claims, read("claims"), "claims"),
+        milestones=_build(Milestones, read("milestones"), "milestones"),
+        pipeline=_coerce(pipeline["phases"], tuple[Phase, ...], "pipeline.phases"),
+        goals=goals,
+        decisions=_coerce(read("decisions"), Mapping[str, Decision], "decisions"),
+    )
 
 
 # Typed module attributes resolved on first use by __getattr__ (PEP 562): `registry.parameters` reads the
 # repo's registries without an explicit load() call, and pyright still knows each attribute's type.
 parameters: Parameters
+equations: Mapping[str, Equation]
+experiments: Mapping[str, Experiment]
+criteria: Criteria
+claims: Claims
+milestones: Milestones
+pipeline: tuple[Phase, ...]
+goals: Goals
+decisions: Mapping[str, Decision]
 
 
 def __getattr__(name: str) -> Any:

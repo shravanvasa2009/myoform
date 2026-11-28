@@ -1,0 +1,148 @@
+"""Registry loader (T0-1, D48): every parameter loads with a unit and a status; unknown keys raise."""
+
+import dataclasses
+import shutil
+import typing
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+
+from myoform import registry
+
+
+def _raw(stem: str) -> Any:
+    return yaml.safe_load((registry.REGISTRIES_DIR / f"{stem}.yaml").read_text(encoding="utf-8"))
+
+
+RAW_PARAMETERS = _raw("parameters")
+
+
+def test_every_parameter_loads_with_unit_and_status() -> None:
+    """T0-1 acceptance: each mapping entry of parameters.yaml loads with its own unit and a known status."""
+    loaded = {param.path: param for param in registry.load().parameters}
+    in_file = {
+        f"{group}.{name}": entry
+        for group, entries in RAW_PARAMETERS.items()
+        if isinstance(entries, dict)
+        for name, entry in entries.items()
+        if isinstance(entry, dict)
+    }
+    assert in_file
+    assert set(loaded) == set(in_file)
+    for path, param in loaded.items():
+        assert param.unit.strip(), path
+        assert param.status in typing.get_args(registry.Status), path
+        assert (param.unit, param.status) == (in_file[path]["unit"], in_file[path]["status"])
+
+
+def test_style_guide_access_matches_file() -> None:
+    """`registry.parameters.<group>.<name>` (17-code-style) returns the value, unit and status on file."""
+    on_file = RAW_PARAMETERS["protocol"]["s1_basic_cycle_length"]
+    bcl = registry.parameters.protocol.s1_basic_cycle_length
+    assert (bcl.value, bcl.unit, bcl.status) == (on_file["value"], on_file["unit"], on_file["status"])
+    assert registry.parameters.get("protocol.s1_basic_cycle_length") is bcl
+    assert registry.parameters.coupling.notes["decision"] == RAW_PARAMETERS["coupling"]["decision"]
+
+
+@pytest.mark.parametrize(
+    "lookup",
+    [
+        lambda: registry.parameters.protocol.s1_cout,
+        lambda: registry.parameters.protocl,
+        lambda: registry.parameters.get("protocol.s1_cout"),
+        lambda: registry.not_a_registry,
+    ],
+)
+def test_unknown_lookup_raises(lookup: Callable[[], Any]) -> None:
+    """A misspelled name in code raises instead of returning a default."""
+    with pytest.raises((KeyError, AttributeError)):
+        lookup()
+
+
+def test_unknown_parameter_suggests_close_name() -> None:
+    """The error names the nearest real key so a typo is quick to fix."""
+    with pytest.raises(registry.UnknownKeyError, match="did you mean s1_count"):
+        registry.parameters.get("protocol.s1_cout")
+
+
+def _copy_registries(tmp_path: Path) -> Path:
+    target = tmp_path / "registries"
+    shutil.copytree(registry.REGISTRIES_DIR, target)
+    return target
+
+
+NEW_ENTRY = {"value": 1, "unit": "-", "status": "design"}
+BROKEN_PARAMETERS = [
+    (lambda c: c["protocol"]["s1_count"].update(untis="-"), r"unknown keys \['untis'\]"),
+    (lambda c: c["protocol"]["s1_count"].pop("unit"), r"missing keys \['unit'\]"),
+    (lambda c: c["protocol"]["s1_count"].update(status="verifed"), "is not one of"),
+    (lambda c: c["protocol"]["s1_count"].update(value=None), "needs a value or a range"),
+    (lambda c: c["protocol"]["s2_coupling_intervals"].update(validated_by="V01"), "expected a list"),
+    (lambda c: c["coupling"].update(gain_typo=0.5), "gain_typo: unknown key"),
+    (lambda c: c["coupling"]["gain"].update(value=99.0), "outside its range"),
+    (lambda c: c["coupling"]["gain"].update(range=[3.0, -0.5]), r"range must be \[low, high\]"),
+    (lambda c: c["coupling"]["gain"].update(range=[float("nan"), 3.0]), "NaN or infinite"),
+    (lambda c: c["coupling"]["hill_n"].update(value="two"), "must be a number"),
+    (lambda c: c["protocol"]["s1_count"].update(unit="  "), "blank unit"),
+    (lambda c: c["protocol"]["s1_count"].update(decision="banana"), "not a decision ID"),
+    (lambda c: c["coupling"].update(decision="banana"), "not a decision ID"),
+    (lambda c: c["patient_chart"]["area_distortion_bound"].update(validated_by=["v16"]), "study IDs"),
+    (lambda c: c["in_vivo_counterpoint"].update(status="VERIFed"), "is not one of"),
+    (lambda c: c["protocol"].update(notes=NEW_ENTRY), "not an attribute of ParameterGroup"),
+    (lambda c: c["protocol"].update(_s1_count=NEW_ENTRY), "must be an identifier"),
+    (lambda c: c["protocol"].update({"s1-count": NEW_ENTRY}), "must be an identifier"),
+    (lambda c: c["protocol"].update({True: NEW_ENTRY}), "True at line .* is not a string"),
+    (lambda c: c.update(get={"s1_count": NEW_ENTRY}), "not an attribute of Parameters"),
+    (lambda c: c.update(schema_version=2), "schema_version"),
+    (lambda c: c.update(schema_version=True), "schema_version"),
+]
+
+
+@pytest.mark.parametrize(("edit", "message"), BROKEN_PARAMETERS)
+def test_broken_parameters_file_raises(tmp_path: Path, edit: Callable[[Any], None], message: str) -> None:
+    """A typo, missing field, wrong type, bad range, bad ID or bad name in parameters.yaml fails the load."""
+    target = _copy_registries(tmp_path)
+    content = _raw("parameters")
+    edit(content)
+    (target / "parameters.yaml").write_text(yaml.safe_dump(content, sort_keys=False), encoding="utf-8")
+    with pytest.raises(registry.RegistryError, match=message):
+        registry.load(target)
+
+
+def test_duplicate_key_raises(tmp_path: Path) -> None:
+    """PyYAML keeps the last of two equal keys; the loader refuses the file instead."""
+    target = _copy_registries(tmp_path)
+    path = target / "parameters.yaml"
+    duplicate = "protocol: {s1_count: {value: 1, unit: '-', status: design}}\n"
+    path.write_text(path.read_text(encoding="utf-8") + duplicate, encoding="utf-8")
+    with pytest.raises(registry.RegistryError, match=r"parameters\.yaml: duplicate key 'protocol'"):
+        registry.load(target)
+
+
+def test_yaml_syntax_error_names_the_file(tmp_path: Path) -> None:
+    """A YAML syntax error surfaces as RegistryError with the file name."""
+    target = _copy_registries(tmp_path)
+    (target / "parameters.yaml").write_text("protocol: {s1_count: [", encoding="utf-8")
+    with pytest.raises(registry.RegistryError, match=r"parameters\.yaml: "):
+        registry.load(target)
+
+
+def test_values_are_typed() -> None:
+    """Ranges load as floats and list values as tuples."""
+    loaded = registry.load().parameters
+    assert all(isinstance(bound, float) for p in loaded if p.range for bound in p.range)
+    assert isinstance(loaded.protocol.s2_coupling_intervals.value, tuple)
+
+
+def test_registry_is_cached_and_read_only() -> None:
+    """One load per process; loaded records and tables cannot be changed in place."""
+    loaded = registry.load()
+    assert registry.load() is loaded
+    assert registry.load(registry.REGISTRIES_DIR.parent / "registries") is loaded
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        loaded.parameters.protocol.s1_count.value = 0  # type: ignore[misc]
+    with pytest.raises(TypeError):
+        loaded.parameters.groups["extra"] = loaded.parameters.protocol  # type: ignore[index]

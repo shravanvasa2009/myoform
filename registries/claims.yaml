@@ -1,0 +1,51 @@
+# Claim registry. Every sentence that makes a claim on the board, abstract, slides, or app must appear here
+# with evidence. tools/registry/claim_lint.py fails if board/abstract text contains a guarded word
+# (first, novel, only, best, unprecedented, breakthrough, cure, proves) without a matching claim entry
+# whose status is "supported".
+guarded_words: [first, novel, only, best, unprecedented, breakthrough, cure, proves, guarantee, revolutionary]
+
+claims:
+  C-GAP-1:
+    text: "A published in-silico study of EHT patches modeled the patch as isotropic because Cx43 distribution data were lacking."
+    evidence: {citation: rosales2026}
+    status: supported
+  C-GAP-2:
+    text: "To our knowledge, no published study optimizes scaffold architecture against simulated reentry inducibility."
+    evidence: {literature_search: docs/research/literature_search.md}
+    status: pending
+    note: "requires a documented search (databases, queries, dates, hit counts) before use"
+  C-MECH-1:
+    text: "Pulsatile stretch of neonatal rat cardiomyocyte monolayers increased Cx43 signal from 0.73% to 1.86% of cell area and conduction velocity from 27 to 35 cm/s within one hour."
+    evidence: {citation: zhuang2000}
+    status: supported
+  C-MECH-2:
+    text: "In vivo, regional stretch slowed transverse conduction, the opposite direction to the cultured-cell result."
+    evidence: {citation: invivo_stretch}
+    status: pending
+    note: "citation details VERIFY"
+  C-FAB-1:
+    text: "Hexagonal melt-electrowritten scaffolds tolerate up to 40% biaxial strain."
+    evidence: {citation: castilho2018}
+    status: supported
+  C-RES-1:
+    text: "The knee design reduces inducibility relative to the best conventional baseline at matched force."
+    evidence: {results: results/e03_named_candidates.json, figure: results/figures/e03_pareto}
+    status: pending
+  C-RES-2:
+    text: "qNEHVI reached a higher hypervolume than random search, Sobol sampling, and NSGA-II at equal budget."
+    evidence: {results: results/e04_optimizer_comparison.json}
+    status: pending
+  C-VAL-1:
+    text: "The electrophysiology solver reproduces the N-version benchmark."
+    evidence: {results: results/v01_niederer.json, citation: niederer2011}
+    status: pending
+  C-OBS-1:
+    text: "In a test during the build, intervals from ensemble spread alone covered the true function 15% of the time at 90% nominal coverage; adding a validation-estimated error term raised it to 88%."
+    evidence: {data: docs/figures/obstacles/_data/ob003_ensemble_calibration.json, record: docs/methodology/decisions/obstacles/OB003_ensemble_was_overconfident.md}
+    status: supported
+    note: "a teaching/diagnostic experiment (1D test function), not a Myoform result; say so when quoting it"
+  C-OBS-2:
+    text: "An explicit diffusion scheme run at 1.1 times its stability limit looked stable for 183 steps before the instability became visible."
+    evidence: {data: docs/figures/obstacles/_data/ob002_cfl.json, record: docs/methodology/decisions/obstacles/OB002_stability_demo_looked_stable.md}
+    status: supported
+    note: "diagnostic experiment during the build"

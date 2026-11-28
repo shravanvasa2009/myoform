@@ -1,0 +1,3581 @@
+D01:
+  id: D01
+  group: A
+  title: Category and title framing
+  question: Which ISEF category fits Myoform, and how should the long title be used?
+  status: chosen
+  depends_on: []
+  choice: TMED, CBIO kept switchable; main title only on forms and board
+  choice_option: Translational Medical Science (TMED)
+  options:
+  - name: Translational Medical Science (TMED)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 4.25
+  - name: Computational Biology & Bioinformatics (CBIO)
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 5
+    weighted: 4.7
+  - name: Biomedical Engineering (ENBM)
+    scores:
+      validity: 4
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 3
+      precedent: 4
+    weighted: 4.05
+  validated_by: []
+  code: preferences.yaml (category), docs/competition/
+  file: docs/methodology/decisions/D01_category_and_title.md
+D02:
+  id: D02
+  group: A
+  title: Study type
+  question: Should Myoform run a forward parameter study, or do inverse design with an optimizer?
+  status: chosen
+  depends_on:
+  - D01
+  choice: Inverse design (with forward baselines inside it)
+  choice_option: Inverse design with an optimizer
+  options:
+  - name: Forward sensitivity sweep
+    scores:
+      validity: 4
+      defensibility: 3
+      deadline: 4
+      cost: 2
+      ease: 5
+      precedent: 5
+    weighted: 3.7
+  - name: Inverse design with an optimizer
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 3
+      cost: 4
+      ease: 3
+      precedent: 3
+    weighted: 3.8
+  - name: Forward sweep + hand-derived design rules
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 4
+      cost: 3
+      ease: 4
+      precedent: 4
+    weighted: 3.4
+  validated_by:
+  - E03
+  - E04
+  code: src/myoform/opt/
+  file: docs/methodology/decisions/D02_study_type.md
+D03:
+  id: D03
+  group: A
+  title: Hypothesis strategy
+  question: Should hypotheses and thresholds be fixed before the production runs?
+  status: chosen
+  depends_on:
+  - D02
+  choice: Pre-registered hypotheses with numeric thresholds (H1-H5 for the core, H6 added for Track E), frozen by git tag
+    after the pilot
+  choice_option: Pre-registered numeric thresholds
+  options:
+  - name: Exploratory (decide after seeing results)
+    scores:
+      validity: 2
+      defensibility: 1
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.25
+  - name: Pre-registered numeric thresholds
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 5
+      ease: 3
+      precedent: 4
+    weighted: 4.5
+  - name: Estimation only (effect sizes, no thresholds)
+    scores:
+      validity: 4
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.15
+  validated_by:
+  - V09
+  - V10
+  - V11
+  code: registries/criteria.yaml, tools/board/scorecard.py
+  file: docs/methodology/decisions/D03_hypothesis_strategy.md
+D04:
+  id: D04
+  group: A
+  title: Safety objective
+  question: Which metric of arrhythmia risk should be the primary objective f1?
+  status: chosen
+  depends_on:
+  - D02
+  - D08
+  choice: Inducibility score (Rosales-style) as f1; wavelength and dispersion recorded as continuous secondaries
+  choice_option: S1-S2 inducibility score
+  options:
+  - name: S1-S2 inducibility score
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 3
+      cost: 2
+      ease: 3
+      precedent: 5
+    weighted: 3.95
+  - name: Vulnerable window width
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 3
+      cost: 2
+      ease: 3
+      precedent: 4
+    weighted: 3.4
+  - name: Minimum wavelength (CV x ERP)
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 4.0
+  - name: Source-sink / safety factor
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 3
+      cost: 4
+      ease: 2
+      precedent: 3
+    weighted: 3.05
+  - name: Activation-time dispersion
+    scores:
+      validity: 2
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.65
+  validated_by:
+  - V13
+  - E07
+  code: src/myoform/ep/protocol.py, src/myoform/ep/detect.py
+  file: docs/methodology/decisions/D04_safety_objective.md
+D05:
+  id: D05
+  group: A
+  title: Force objective
+  question: 'What should f2 measure: peak force, work, or shortening?'
+  status: chosen
+  depends_on:
+  - D20
+  - D23
+  choice: Peak active force transmitted along the host fiber direction (f2, maximized)
+  choice_option: Peak transmitted active force
+  options:
+  - name: Peak transmitted active force
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.15
+  - name: Contractile work per beat
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 2
+      cost: 3
+      ease: 2
+      precedent: 3
+    weighted: 3.4
+  - name: Free shortening (strain)
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.9
+  - name: Sarcomere alignment index (proxy)
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.45
+  validated_by:
+  - V05
+  - E07
+  code: src/myoform/mech/force.py
+  file: docs/methodology/decisions/D05_force_objective.md
+D06:
+  id: D06
+  group: A
+  title: Manufacturability handling
+  question: Should printability be a hard constraint, a penalty, a third objective, or a filter afterward?
+  status: chosen
+  depends_on:
+  - D10
+  choice: Hard constraints (bounds and inequalities from MEW literature) inside the search space
+  choice_option: Hard constraints
+  options:
+  - name: Hard constraints
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.6
+  - name: Penalty term in the objectives
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 3.6
+  - name: Third objective (printability score)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 2
+      cost: 3
+      ease: 2
+      precedent: 3
+    weighted: 3.15
+  - name: Filter after optimization
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 4
+      ease: 5
+      precedent: 2
+    weighted: 3.2
+  validated_by:
+  - V12
+  - E10
+  code: src/myoform/design/constraints.py
+  file: docs/methodology/decisions/D06_manufacturability.md
+D07:
+  id: D07
+  group: A
+  title: Output form
+  question: Should the result be a single best design, a Pareto front, or a robust set?
+  status: chosen
+  depends_on:
+  - D04
+  - D05
+  choice: Pareto front plus three named candidates (knee, safest, strongest)
+  choice_option: Pareto front + named candidates
+  options:
+  - name: Single best (weighted sum)
+    scores:
+      validity: 3
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 3.8
+  - name: Pareto front + named candidates
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 3
+      precedent: 5
+    weighted: 4.45
+  - name: Robust set under uncertainty
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 2
+      cost: 2
+      ease: 2
+      precedent: 3
+    weighted: 3.25
+  validated_by:
+  - E03
+  - E06
+  code: src/myoform/opt/pareto.py
+  file: docs/methodology/decisions/D07_output_form.md
+D08:
+  id: D08
+  group: B
+  title: Simulation domain
+  question: Which geometry should the electrophysiology simulation use?
+  status: chosen
+  depends_on:
+  - D02
+  choice: 'MUST: bilayer (EHT patch layer coupled to a host layer with scar and border zone); STRETCH: thin 3D slab; POST:
+    biventricular'
+  choice_option: Bilayer patch-on-host with scar
+  options:
+  - name: Patch alone (isolated sheet)
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.45
+  - name: Bilayer patch-on-host with scar
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 3
+    weighted: 3.9
+  - name: Thin 3D slab (patch + host wall)
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 2
+      cost: 2
+      ease: 2
+      precedent: 4
+    weighted: 3.55
+  - name: Biventricular anatomy
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 1
+      cost: 1
+      ease: 1
+      precedent: 5
+    weighted: 3.2
+  validated_by:
+  - E08
+  - V04
+  code: src/myoform/geom/bilayer.py
+  file: docs/methodology/decisions/D08_simulation_domain.md
+D09:
+  id: D09
+  group: B
+  title: Dimensionality
+  question: Should production simulations be 2D, bilayer 2.5D, or 3D?
+  status: bench
+  depends_on:
+  - D08
+  choice: Prototype 2D -> production bilayer; thin 3D slab only if Track 0 benchmark shows it fits
+  choice_option: Bilayer 2.5D (two coupled sheets)
+  options:
+  - name: Single 2D sheet
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 3.55
+  - name: Bilayer 2.5D (two coupled sheets)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 3
+    weighted: 3.9
+  - name: Full 3D slab
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 2
+      cost: 1
+      ease: 2
+      precedent: 4
+    weighted: 3.4
+  validated_by:
+  - E08
+  - V02
+  code: src/myoform/ep/grid.py (dimension-agnostic stencils)
+  file: docs/methodology/decisions/D09_dimensionality.md
+D10:
+  id: D10
+  group: B
+  title: Design parametrization
+  question: How should scaffold architecture be encoded as a design vector?
+  status: chosen
+  depends_on:
+  - D06
+  choice: Lattice-family parametrization (family, cell angle, h/l, cell size, spacing, layer rotation); optional low-order
+    spatial grading (STRETCH)
+  choice_option: Lattice family + continuous unit-cell parameters
+  options:
+  - name: Single angle-ply angle
+    scores:
+      validity: 2
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 3.75
+  - name: Lattice family + continuous unit-cell parameters
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 4.2
+  - name: Free-form spline fiber field
+    scores:
+      validity: 4
+      defensibility: 3
+      deadline: 2
+      cost: 2
+      ease: 2
+      precedent: 2
+    weighted: 2.7
+  - name: Pixel-level topology optimization
+    scores:
+      validity: 3
+      defensibility: 2
+      deadline: 1
+      cost: 1
+      ease: 1
+      precedent: 3
+    weighted: 1.9
+  validated_by:
+  - V12
+  - E10
+  code: src/myoform/design/space.py
+  file: docs/methodology/decisions/D10_design_parametrization.md
+D11:
+  id: D11
+  group: B
+  title: Struts to fiber field
+  question: How should the cell fiber field be derived from the scaffold geometry?
+  status: chosen
+  depends_on:
+  - D10
+  choice: 'Rule-based contact guidance: local length-weighted strut orientation tensor, with swept alignment strength k'
+  choice_option: Rule-based contact guidance (orientation tensor)
+  options:
+  - name: Rule-based contact guidance (orientation tensor)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 4.25
+  - name: Fibers follow principal strain directions
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 3
+      cost: 3
+      ease: 3
+      precedent: 3
+    weighted: 3.0
+  - name: Agent-based cell alignment simulation
+    scores:
+      validity: 4
+      defensibility: 3
+      deadline: 1
+      cost: 1
+      ease: 1
+      precedent: 2
+    weighted: 2.25
+  - name: Learned from microscopy images
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 1
+      cost: 4
+      ease: 1
+      precedent: 3
+    weighted: 3.25
+  validated_by:
+  - E06
+  code: src/myoform/design/fibers.py
+  file: docs/methodology/decisions/D11_struts_to_fibers.md
+D12:
+  id: D12
+  group: C
+  title: Tissue equation
+  question: Should tissue electrophysiology use the eikonal, monodomain, or bidomain equations?
+  status: chosen
+  depends_on:
+  - D08
+  - D09
+  choice: Monodomain reaction-diffusion
+  choice_option: Monodomain
+  options:
+  - name: Eikonal (activation times only)
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 3.35
+  - name: Monodomain
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 5
+    weighted: 4.3
+  - name: Bidomain
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 2
+      cost: 2
+      ease: 2
+      precedent: 5
+    weighted: 3.65
+  validated_by:
+  - V01
+  - V02
+  - V04
+  code: src/myoform/ep/monodomain.py
+  file: docs/methodology/decisions/D12_tissue_equation.md
+D13:
+  id: D13
+  group: C
+  title: Graft cell model
+  question: Which cell model should represent the iPSC-derived cardiomyocytes in the patch?
+  status: bench
+  depends_on:
+  - D12
+  - D09
+  choice: 'Production: minimal model calibrated to Paci/Kernik restitution and APD; high fidelity: Paci (as in Rosales 2026)
+    for E07 and spot checks'
+  choice_option: Minimal model calibrated to Paci/Kernik
+  options:
+  - name: Kernik 2019 (detailed iPSC-CM)
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 2
+      cost: 1
+      ease: 2
+      precedent: 4
+    weighted: 3.4
+  - name: Paci 2020 (detailed iPSC-CM)
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 2
+      cost: 1
+      ease: 2
+      precedent: 5
+    weighted: 3.5
+  - name: Minimal model calibrated to Paci/Kernik
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.15
+  - name: Uncalibrated Aliev-Panfilov / FitzHugh-Nagumo
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.45
+  validated_by:
+  - V03
+  - V04
+  - E07
+  code: src/myoform/ep/cells/
+  file: docs/methodology/decisions/D13_graft_cell_model.md
+D14:
+  id: D14
+  group: C
+  title: Host cell model
+  question: Which cell model represents the host myocardium and border zone?
+  status: chosen
+  depends_on:
+  - D13
+  choice: ten Tusscher-Panfilov 2006 (human ventricle) for benchmark and high fidelity; minimal model calibrated to it in
+    production; border zone by literature-based current and conductivity scaling
+  choice_option: TT06 + calibrated minimal surrogate
+  options:
+  - name: TT06 + calibrated minimal surrogate
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 5
+    weighted: 4.3
+  - name: O'Hara-Rudy 2011 (detailed)
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 2
+      cost: 1
+      ease: 2
+      precedent: 5
+    weighted: 3.5
+  - name: Porcine model (Gaur), matching Rosales
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 3
+      cost: 2
+      ease: 2
+      precedent: 3
+    weighted: 3.2
+  - name: Same minimal model as graft, different parameters
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.9
+  validated_by:
+  - V01
+  - V03
+  - V04
+  code: src/myoform/ep/cells/tt06.py
+  file: docs/methodology/decisions/D14_host_cell_model.md
+D15:
+  id: D15
+  group: C
+  title: Electrophysiology solver
+  question: Should Myoform use openCARP, FEniCSx, a GPU library, or its own GPU finite-difference solver?
+  status: bench
+  depends_on:
+  - D12
+  - D09
+  choice: Custom PyTorch GPU finite-difference solver for production, verified against openCARP and the N-version benchmark;
+    TorchCor evaluated as an alternative
+  choice_option: Custom GPU finite differences (PyTorch)
+  options:
+  - name: openCARP
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 3
+      cost: 2
+      ease: 3
+      precedent: 5
+    weighted: 3.95
+  - name: FEniCSx (custom FEM)
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 2
+      cost: 2
+      ease: 2
+      precedent: 4
+    weighted: 3.35
+  - name: Custom GPU finite differences (PyTorch)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 4.05
+  - name: TorchCor (GPU FEM, PyTorch)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 3
+      cost: 4
+      ease: 3
+      precedent: 2
+    weighted: 3.5
+  validated_by:
+  - V01
+  - V02
+  code: src/myoform/ep/
+  file: docs/methodology/decisions/D15_solver.md
+D16:
+  id: D16
+  group: C
+  title: Numerics
+  question: Which spatial step, time step, splitting scheme, and integrators should the EP solver use?
+  status: chosen
+  depends_on:
+  - D15
+  choice: Explicit diffusion + Rush-Larsen cell updates with Godunov splitting; dx ~0.25 mm and dt 0.01-0.02 ms, final values
+    fixed by convergence (V02)
+  choice_option: Explicit diffusion + Rush-Larsen, Godunov split
+  options:
+  - name: Explicit diffusion + forward Euler cells
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 3
+      ease: 5
+      precedent: 4
+    weighted: 3.7
+  - name: Explicit diffusion + Rush-Larsen, Godunov split
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 5
+      cost: 4
+      ease: 4
+      precedent: 5
+    weighted: 4.5
+  - name: Implicit diffusion + Rush-Larsen, Strang split
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 3
+      cost: 3
+      ease: 2
+      precedent: 5
+    weighted: 4.0
+  validated_by:
+  - V02
+  code: src/myoform/ep/solver_gpu.py
+  file: docs/methodology/decisions/D16_numerics.md
+D17:
+  id: D17
+  group: C
+  title: Conductivity tensor construction
+  question: How should the conductivity tensor be built from the fiber field and the Cx43 level?
+  status: chosen
+  depends_on:
+  - D11
+  - D27
+  choice: sigma = sigma_T I + (sigma_L - sigma_T) f f^T; Cx43 scales sigma_L fully and sigma_T by a swept fraction tau
+  choice_option: Fiber tensor; Cx43 on L, partial on T
+  options:
+  - name: Isotropic (no fiber field)
+    scores:
+      validity: 1
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 3.3
+  - name: Fiber tensor; Cx43 scales both equally
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.9
+  - name: Fiber tensor; Cx43 on L, partial on T
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 4.25
+  - name: Microstructural (cell-by-cell) model
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 1
+      cost: 1
+      ease: 1
+      precedent: 3
+    weighted: 2.8
+  validated_by:
+  - V04
+  - V07
+  - E06
+  code: src/myoform/ep/conductivity.py
+  file: docs/methodology/decisions/D17_conductivity_tensor.md
+D18:
+  id: D18
+  group: C
+  title: Boundaries and interface
+  question: Which boundary conditions, scar representation, and graft-host coupling should the model use?
+  status: chosen
+  depends_on:
+  - D08
+  choice: Zero-flux outer edges; scar as non-conducting hole (zero-flux); interface conductance swept 0.05-1.0 of intra-graft
+    coupling
+  choice_option: Zero-flux + scar holes + swept interface conductance
+  options:
+  - name: Zero-flux + scar holes + swept interface conductance
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.55
+  - name: Scar as very low conductivity tissue
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 4
+      ease: 5
+      precedent: 4
+    weighted: 4.3
+  - name: Perfect (continuous) graft-host coupling
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.45
+  validated_by:
+  - V13
+  - E11
+  code: src/myoform/geom/bilayer.py
+  file: docs/methodology/decisions/D18_boundaries_and_interface.md
+D19:
+  id: D19
+  group: C
+  title: Protocol and reentry detection
+  question: Which pacing protocol and which automatic reentry detector should score f1?
+  status: chosen
+  depends_on:
+  - D04
+  - D18
+  choice: Rosales S1-S2 (4 x 600 ms; S2 250-295 ms) at 6 sites with checkpoint-and-branch; detector = post-S2 re-activation
+    counting with a 2 s sustained threshold; phase singularities for visualization
+  choice_option: S1-S2 grid + re-activation counting
+  options:
+  - name: S1-S2 grid + re-activation counting
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 4
+      cost: 3
+      ease: 4
+      precedent: 5
+    weighted: 4.15
+  - name: S1-S2 + phase-singularity tracking
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 3
+      cost: 3
+      ease: 2
+      precedent: 4
+    weighted: 3.7
+  - name: Rapid burst pacing
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 2
+      ease: 4
+      precedent: 4
+    weighted: 3.7
+  - name: Cross-field spiral initiation
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 4
+      ease: 4
+      precedent: 3
+    weighted: 3.2
+  validated_by:
+  - V13
+  - E07
+  code: src/myoform/ep/protocol.py, src/myoform/ep/detect.py
+  file: docs/methodology/decisions/D19_protocol_and_detection.md
+D20:
+  id: D20
+  group: D
+  title: Mechanics fidelity
+  question: Should the patch mechanics be full nonlinear FEM, a homogenized hyperelastic sheet, or a simplified strain model?
+  status: bench
+  depends_on:
+  - D08
+  - D10
+  choice: 'MUST: homogenized anisotropic hyperelastic sheet (plane stress) loaded by host motion + active tension; STRETCH:
+    Holzapfel-Ogden active-stress FEM'
+  choice_option: Homogenized hyperelastic sheet
+  options:
+  - name: Kinematic strain model (no mechanics solve)
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 3.35
+  - name: Linear elastic sheet
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 3.9
+  - name: Homogenized hyperelastic sheet
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 4
+      ease: 3
+      precedent: 4
+    weighted: 3.9
+  - name: Full Holzapfel-Ogden active-stress FEM
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 1
+      cost: 2
+      ease: 1
+      precedent: 5
+    weighted: 3.35
+  validated_by:
+  - V05
+  - V06
+  - E07
+  code: src/myoform/mech/
+  file: docs/methodology/decisions/D20_mechanics_fidelity.md
+D21:
+  id: D21
+  group: D
+  title: Lattice homogenization
+  question: How should the scaffold lattice's effective stiffness be computed?
+  status: chosen
+  depends_on:
+  - D20
+  - D10
+  choice: Small representative-volume (RVE) beam/FE computations, tabulated over the design space, checked against Gibson-Ashby
+    scaling
+  choice_option: RVE computations, checked vs Gibson-Ashby
+  options:
+  - name: Gibson-Ashby closed-form formulas only
+    scores:
+      validity: 3
+      defensibility: 4
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 5
+    weighted: 4.3
+  - name: RVE computations, checked vs Gibson-Ashby
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 3
+      cost: 4
+      ease: 3
+      precedent: 4
+    weighted: 4.15
+  - name: Resolve every strut in the patch
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 1
+      cost: 1
+      ease: 2
+      precedent: 3
+    weighted: 2.9
+  validated_by:
+  - V06
+  code: src/myoform/mech/homogenize.py
+  file: docs/methodology/decisions/D21_lattice_homogenization.md
+D22:
+  id: D22
+  group: D
+  title: Active tension
+  question: Should active tension be prescribed or computed from calcium?
+  status: chosen
+  depends_on:
+  - D20
+  choice: Prescribed twitch along cell fibers (amplitude swept), scaled by local alignment; calcium-driven model as STRETCH
+  choice_option: Prescribed twitch along fibers
+  options:
+  - name: No active tension (passive only)
+    scores:
+      validity: 1
+      defensibility: 1
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 2.9
+  - name: Prescribed twitch along fibers
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 4.45
+  - name: Calcium-driven active tension (e.g. Land model)
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 2
+      cost: 3
+      ease: 2
+      precedent: 5
+    weighted: 3.8
+  validated_by:
+  - V05
+  code: src/myoform/mech/active.py
+  file: docs/methodology/decisions/D22_active_tension.md
+D23:
+  id: D23
+  group: D
+  title: Mechanical loading
+  question: How should the host's motion and the sutures be represented in the patch mechanics?
+  status: chosen
+  depends_on:
+  - D20
+  choice: 'Edges tied to host: prescribed cyclic biaxial host strain (infarct dyskinesia scenario swept) + patch active tension;
+    quasi-static solve at beat phases'
+  choice_option: Prescribed host strain at sutured edges + active tension
+  options:
+  - name: Free-floating patch (active tension only)
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.45
+  - name: Prescribed host strain at sutured edges + active tension
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 4.05
+  - name: Fully coupled patch-ventricle mechanics
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 1
+      cost: 1
+      ease: 1
+      precedent: 4
+    weighted: 3.1
+  validated_by:
+  - V05
+  - E06
+  code: src/myoform/mech/loading.py
+  file: docs/methodology/decisions/D23_mechanical_loading.md
+D24:
+  id: D24
+  group: D
+  title: Coupling direction
+  question: Should mechanics and electrophysiology be coupled one way or two ways, and which mechano-electric feedback is
+    in scope?
+  status: chosen
+  depends_on:
+  - D20
+  - D22
+  choice: 'One-way, quasi-steady: steady-state cyclic strain -> steady-state Cx43 remodeling -> EP on remodeled tissue; fast
+    stretch-activated channels out of scope (stated)'
+  choice_option: One-way quasi-steady (slow remodeling only)
+  options:
+  - name: One-way quasi-steady (slow remodeling only)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 4.35
+  - name: Add fast stretch-activated channels
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 3
+      cost: 3
+      ease: 3
+      precedent: 4
+    weighted: 3.55
+  - name: Fully two-way, time-resolved remodeling
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 1
+      cost: 1
+      ease: 1
+      precedent: 2
+    weighted: 2.7
+  validated_by:
+  - V07
+  code: src/myoform/pipeline.py
+  file: docs/methodology/decisions/D24_coupling_direction.md
+D25:
+  id: D25
+  group: E
+  title: Strain input to coupling
+  question: Which strain measure should be the input to the Cx43 coupling law?
+  status: chosen
+  depends_on:
+  - D23
+  - D24
+  choice: Cyclic fiber-stretch amplitude (max - min lambda_f over a beat), locally
+  choice_option: Cyclic fiber-stretch amplitude
+  options:
+  - name: Cyclic fiber-stretch amplitude
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 4.65
+  - name: Maximum principal strain amplitude
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.9
+  - name: Strain energy density amplitude
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 2
+    weighted: 3.7
+  - name: Static (mean) stretch
+    scores:
+      validity: 2
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.65
+  validated_by:
+  - V07
+  - E06
+  code: src/myoform/mech/strain.py
+  file: docs/methodology/decisions/D25_strain_input.md
+D26:
+  id: D26
+  group: E
+  title: Coupling law form
+  question: What functional form should map cyclic stretch to relative Cx43 expression?
+  status: chosen
+  depends_on:
+  - D25
+  choice: Saturating Hill law c(s) = 1 + G s^n/(s_half^n + s^n), anchored to Zhuang 2000; all parameters swept including negative
+    G
+  choice_option: Saturating Hill law (anchored, swept)
+  options:
+  - name: Linear law
+    scores:
+      validity: 2
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 3.55
+  - name: Saturating Hill law (anchored, swept)
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 4.45
+  - name: Threshold (step) law
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 3.35
+  - name: Mechanistic signaling model (RAS, YAP, etc.)
+    scores:
+      validity: 4
+      defensibility: 3
+      deadline: 1
+      cost: 4
+      ease: 1
+      precedent: 2
+    weighted: 2.7
+  validated_by:
+  - V07
+  - E02
+  - E06
+  code: src/myoform/coupling/law.py
+  file: docs/methodology/decisions/D26_coupling_law.md
+D27:
+  id: D27
+  group: E
+  title: Cx43 to conductance mapping
+  question: How should relative Cx43 expression map to tissue conductivity?
+  status: chosen
+  depends_on:
+  - D26
+  choice: Power law g ~ c^alpha with alpha = 0.55 calibrated so CV ~ c^(alpha/2) reproduces Zhuang (27 -> 35 cm/s); alpha
+    swept 0.3-1.0
+  choice_option: Calibrated power law (alpha swept)
+  options:
+  - name: Proportional (alpha = 1)
+    scores:
+      validity: 2
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.65
+  - name: Calibrated power law (alpha swept)
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 4.45
+  - name: Percolation / threshold model
+    scores:
+      validity: 4
+      defensibility: 3
+      deadline: 3
+      cost: 4
+      ease: 2
+      precedent: 3
+    weighted: 3.3
+  validated_by:
+  - V07
+  - E06
+  code: src/myoform/coupling/law.py
+  file: docs/methodology/decisions/D27_cx43_to_conductance.md
+D28:
+  id: D28
+  group: E
+  title: Uncertainty strategy
+  question: Should the optimizer use nominal coupling values with a sensitivity analysis afterward, or optimize for robustness
+    directly?
+  status: chosen
+  depends_on:
+  - D26
+  - D27
+  choice: 'MUST: optimize at nominal values, then global sensitivity (Sobol) + robustness check of named candidates; STRETCH:
+    robust (expected-value) optimization'
+  choice_option: Nominal + Sobol sensitivity + robustness check
+  options:
+  - name: Nominal only (no sensitivity)
+    scores:
+      validity: 1
+      defensibility: 1
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 2.9
+  - name: Nominal + Sobol sensitivity + robustness check
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 4.2
+  - name: Robust optimization (expected objective over uncertainty)
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 2
+      cost: 2
+      ease: 2
+      precedent: 3
+    weighted: 3.45
+  - name: Scenario fronts (one per coupling scenario)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 3
+      cost: 3
+      ease: 3
+      precedent: 3
+    weighted: 3.45
+  validated_by:
+  - V11
+  - E06
+  code: src/myoform/uq/
+  file: docs/methodology/decisions/D28_uncertainty_strategy.md
+D29:
+  id: D29
+  group: E
+  title: Extrapolation disclosure
+  question: How prominently should the rat-to-human, monolayer-to-tissue extrapolation be disclosed?
+  status: chosen
+  depends_on:
+  - D26
+  - D28
+  choice: 'State it first: limitations panel on the board, a sentence in the abstract, the first answer in the judge script,
+    and an uncertainty display in the app'
+  choice_option: State it first, everywhere
+  options:
+  - name: Mention only if asked
+    scores:
+      validity: 2
+      defensibility: 1
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 3.15
+  - name: Footnote in limitations
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.9
+  - name: State it first, everywhere
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.8
+  validated_by: []
+  code: docs/competition/, app About screen
+  file: docs/methodology/decisions/D29_extrapolation_disclosure.md
+D30:
+  id: D30
+  group: F
+  title: Surrogate outputs
+  question: Should the surrogate predict only the objectives, full spatial fields, or objectives plus key intermediates?
+  status: chosen
+  depends_on:
+  - D04
+  - D05
+  choice: Objectives (f1, f2) plus scalar intermediates (CV_L, CV_T, anisotropy, min wavelength, dispersion, mean Cx43); fields
+    as STRETCH
+  choice_option: Objectives + scalar intermediates
+  options:
+  - name: Objectives only
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 4.0
+  - name: Objectives + scalar intermediates
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.55
+  - name: Full fields (activation and strain maps)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 2
+      cost: 3
+      ease: 2
+      precedent: 3
+    weighted: 3.15
+  validated_by:
+  - E05
+  - V08
+  code: src/myoform/surrogate/targets.py
+  file: docs/methodology/decisions/D30_surrogate_outputs.md
+D31:
+  id: D31
+  group: F
+  title: Surrogate type
+  question: Which model family should imitate the simulator?
+  status: chosen
+  depends_on:
+  - D30
+  choice: Deep ensemble of 5 MLPs (mean + spread), with a Gaussian process trained alongside as the comparison baseline; no
+    PINN
+  choice_option: Deep ensemble of MLPs
+  options:
+  - name: Gaussian process
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 4
+      ease: 5
+      precedent: 5
+    weighted: 4.85
+  - name: Deep ensemble of MLPs
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.15
+  - name: Neural operator (FNO / DeepONet)
+    scores:
+      validity: 4
+      defensibility: 3
+      deadline: 2
+      cost: 3
+      ease: 2
+      precedent: 3
+    weighted: 2.95
+  - name: Physics-informed neural network (PINN)
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 1
+      cost: 2
+      ease: 1
+      precedent: 3
+    weighted: 1.8
+  validated_by:
+  - E05
+  - V08
+  code: src/myoform/surrogate/
+  file: docs/methodology/decisions/D31_surrogate_type.md
+D32:
+  id: D32
+  group: F
+  title: Surrogate role in the loop
+  question: How should the surrogate and the simulator interact during optimization?
+  status: chosen
+  depends_on:
+  - D02
+  - D31
+  choice: 'Active learning: Sobol initial set -> train -> qNEHVI proposes batch -> full simulation -> retrain; every reported
+    design re-simulated'
+  choice_option: Active learning loop
+  options:
+  - name: Optimize the full simulator directly (GP-BO)
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 3
+      cost: 3
+      ease: 4
+      precedent: 5
+    weighted: 4.0
+  - name: Train surrogate once, optimize it, verify
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 4
+      ease: 5
+      precedent: 3
+    weighted: 3.75
+  - name: Active learning loop
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 3
+      precedent: 4
+    weighted: 4.35
+  validated_by:
+  - E03
+  - E07
+  code: src/myoform/opt/loop.py
+  file: docs/methodology/decisions/D32_surrogate_role.md
+D33:
+  id: D33
+  group: F
+  title: Training data design
+  question: How should the initial simulation designs be sampled, and how large should the dataset be?
+  status: chosen
+  depends_on:
+  - D32
+  - D10
+  choice: 128 scrambled Sobol points over design x uncertain-parameter space (stratified over lattice families); size justified
+    by the learning curve
+  choice_option: Sobol sequence + learning curve
+  options:
+  - name: Random sampling
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 4
+      ease: 5
+      precedent: 5
+    weighted: 3.95
+  - name: Latin hypercube
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 5
+    weighted: 4.55
+  - name: Sobol sequence + learning curve
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 5
+    weighted: 4.9
+  - name: Grid
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 3
+      cost: 1
+      ease: 5
+      precedent: 4
+    weighted: 3.0
+  validated_by:
+  - E05
+  code: src/myoform/data/sampling.py
+  file: docs/methodology/decisions/D33_training_data_design.md
+D34:
+  id: D34
+  group: F
+  title: Surrogate test sets
+  question: How should held-out data be split to measure surrogate error honestly?
+  status: chosen
+  depends_on:
+  - D33
+  choice: 'Two held-out sets, never used in training or tuning: random 20% split and a held-out region (e.g. one lattice family
+    or an extreme range); plus the high-fidelity set from E07'
+  choice_option: Random + region held-out
+  options:
+  - name: Training error only
+    scores:
+      validity: 1
+      defensibility: 1
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 1
+    weighted: 2.8
+  - name: Random held-out split
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 5
+    weighted: 4.55
+  - name: Random + region held-out
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 4.65
+  - name: Cross-validation only
+    scores:
+      validity: 4
+      defensibility: 3
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 5
+    weighted: 3.9
+  validated_by:
+  - E05
+  - V08
+  code: src/myoform/surrogate/splits.py
+  file: docs/methodology/decisions/D34_test_sets.md
+D35:
+  id: D35
+  group: F
+  title: Surrogate accuracy targets
+  question: Which accuracy metrics define 'good enough' for the surrogate?
+  status: chosen
+  depends_on:
+  - D30
+  - D34
+  choice: 'Primary: Kendall tau (ranking) and Pareto-membership accuracy; secondary: RMSE/MAE; calibration: interval coverage'
+  choice_option: Ranking + Pareto accuracy + calibration
+  options:
+  - name: RMSE / R-squared only
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 5
+    weighted: 4.1
+  - name: Ranking + Pareto accuracy + calibration
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 4.7
+  - name: Classification accuracy of outcome labels
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 3.8
+  validated_by:
+  - V08
+  code: src/myoform/surrogate/metrics.py
+  file: docs/methodology/decisions/D35_accuracy_targets.md
+D36:
+  id: D36
+  group: G
+  title: Optimizer
+  question: Which multi-objective optimization algorithm should choose the next designs?
+  status: chosen
+  depends_on:
+  - D07
+  - D31
+  - D32
+  choice: qNEHVI (BoTorch); NSGA-II, Sobol, and random as equal-budget baselines; ParEGO optional
+  choice_option: qNEHVI
+  options:
+  - name: qNEHVI
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 5
+      ease: 3
+      precedent: 5
+    weighted: 4.6
+  - name: qEHVI (noise-free)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 5
+      ease: 3
+      precedent: 4
+    weighted: 4.05
+  - name: ParEGO (scalarized EI)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 4.0
+  - name: NSGA-II (evolutionary)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 1
+      ease: 5
+      precedent: 5
+    weighted: 3.95
+  validated_by:
+  - E04
+  - V09
+  code: src/myoform/opt/acquisition.py
+  file: docs/methodology/decisions/D36_optimizer.md
+D37:
+  id: D37
+  group: G
+  title: Batch size and budget
+  question: What batch size q and total simulation budget should the main optimization use?
+  status: chosen
+  depends_on:
+  - D36
+  - D50
+  choice: q = 8 per round (4 per machine); 128 initial + up to 48 rounds -> 512 simulations max for E03
+  choice_option: q = 8, 512 total
+  options:
+  - name: q = 1 (sequential)
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 2
+      cost: 5
+      ease: 5
+      precedent: 5
+    weighted: 4.2
+  - name: q = 8, 512 total
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 4.2
+  - name: q = 32, 1024 total
+    scores:
+      validity: 3
+      defensibility: 4
+      deadline: 3
+      cost: 2
+      ease: 4
+      precedent: 3
+    weighted: 3.15
+  validated_by:
+  - E03
+  code: src/myoform/opt/loop.py
+  file: docs/methodology/decisions/D37_batch_and_budget.md
+D38:
+  id: D38
+  group: G
+  title: Hypervolume reference point
+  question: Where should the hypervolume reference point be placed?
+  status: chosen
+  depends_on:
+  - D36
+  choice: 'Fixed before E03 from E01 baselines: r = (worst baseline f1 + 0.05, -(0.8 x weakest baseline f2)); recorded in
+    criteria.yaml'
+  choice_option: Fixed from baselines before optimization
+  options:
+  - name: Fixed from baselines before optimization
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.8
+  - name: Nadir of observed points (updated)
+    scores:
+      validity: 3
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 3.6
+  - name: Theoretical bounds (f1 = 1, f2 = 0)
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.9
+  validated_by:
+  - E04
+  code: src/myoform/opt/pareto.py
+  file: docs/methodology/decisions/D38_reference_point.md
+D39:
+  id: D39
+  group: G
+  title: Stopping rule
+  question: When should the main optimization stop?
+  status: chosen
+  depends_on:
+  - D37
+  - D38
+  choice: Stop at 512 simulations or when hypervolume improves < 1% over 6 consecutive rounds (whichever first); pre-registered
+  choice_option: Budget or hypervolume plateau
+  options:
+  - name: Fixed budget only
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 3
+      ease: 5
+      precedent: 5
+    weighted: 4.25
+  - name: Budget or hypervolume plateau
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 4.65
+  - name: Stop when results look good
+    scores:
+      validity: 1
+      defensibility: 1
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 1
+    weighted: 2.8
+  validated_by:
+  - E03
+  code: src/myoform/opt/loop.py
+  file: docs/methodology/decisions/D39_stopping_rule.md
+D40:
+  id: D40
+  group: G
+  title: Named candidates
+  question: Which designs on the Pareto front should be named and carried into verification?
+  status: chosen
+  depends_on:
+  - D07
+  - D39
+  choice: Knee (max distance to the extreme-point chord) + safest + strongest; ties broken by minimum wavelength
+  choice_option: Knee + both extremes
+  options:
+  - name: Knee + both extremes
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 4.9
+  - name: Top-3 by weighted sum
+    scores:
+      validity: 3
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.7
+  - name: Most robust (from E06)
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 3
+      cost: 3
+      ease: 3
+      precedent: 3
+    weighted: 3.7
+  validated_by:
+  - E07
+  - E06
+  code: src/myoform/opt/pareto.py
+  file: docs/methodology/decisions/D40_named_candidates.md
+D41:
+  id: D41
+  group: H
+  title: Credibility framework
+  question: Which framework should organize verification, validation, and uncertainty quantification?
+  status: chosen
+  depends_on:
+  - D01
+  choice: VVUQ ladder in the spirit of ASME V&V 40 (credibility proportional to the decision the model supports)
+  choice_option: ASME V&V 40-style credibility ladder
+  options:
+  - name: Ad hoc checks
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 3.35
+  - name: Generic VVUQ (verify, validate, quantify)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 4.0
+  - name: ASME V&V 40-style credibility ladder
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 3
+      precedent: 4
+    weighted: 4.35
+  validated_by:
+  - V01
+  - V02
+  - V03
+  - V04
+  - V05
+  - V06
+  - V07
+  - V08
+  - V09
+  - V10
+  - V11
+  - V12
+  - V13
+  code: docs/methodology/validation/
+  file: docs/methodology/decisions/D41_credibility_framework.md
+D42:
+  id: D42
+  group: H
+  title: External benchmarks
+  question: Which published benchmark problems should verify the electrophysiology and mechanics code?
+  status: chosen
+  depends_on:
+  - D15
+  - D20
+  choice: 'EP: Niederer 2011 N-version slab (MUST); mechanics: analytic patch tests (MUST) + Land 2015 problem 1 (STRETCH);
+    plus identical-problem cross-check with openCARP'
+  choice_option: Niederer (EP) + analytic/Land (mechanics) + openCARP cross-check
+  options:
+  - name: Self-consistency only (convergence)
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 3.35
+  - name: Niederer (EP) + analytic/Land (mechanics) + openCARP cross-check
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 3
+      precedent: 5
+    weighted: 4.45
+  - name: Reproduce a published paper's full figures
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 2
+      cost: 2
+      ease: 2
+      precedent: 4
+    weighted: 3.1
+  validated_by:
+  - V01
+  - V05
+  code: verify/
+  file: docs/methodology/decisions/D42_benchmarks.md
+D43:
+  id: D43
+  group: H
+  title: Baselines and controls
+  question: Which baselines and controls make Myoform's results meaningful?
+  status: chosen
+  depends_on:
+  - D02
+  - D10
+  choice: Architecture baselines (isotropic, rectilinear, angle-ply, hexagonal); optimizer baselines at equal budget (random,
+    Sobol, NSGA-II); mechanism control (coupling off); detector controls (positive, negative)
+  choice_option: Full baseline set (architecture, optimizer, mechanism, detector)
+  options:
+  - name: Compare against one standard scaffold
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.9
+  - name: Full baseline set (architecture, optimizer, mechanism, detector)
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 3
+      cost: 3
+      ease: 3
+      precedent: 4
+    weighted: 4.0
+  - name: No baselines (report the front only)
+    scores:
+      validity: 1
+      defensibility: 1
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 1
+    weighted: 2.8
+  validated_by:
+  - E01
+  - E02
+  - E04
+  - V13
+  code: experiments/
+  file: docs/methodology/decisions/D43_baselines.md
+D44:
+  id: D44
+  group: H
+  title: Unit of analysis
+  question: What is the independent unit for statistics, and where does genuine variability come from?
+  status: chosen
+  depends_on:
+  - D43
+  choice: Unit = design variant (architecture + fiber-noise seed + printing-tolerance jitter) or optimizer run (seed); protocol
+    outcomes averaged within a design first
+  choice_option: Design variant / optimizer run as the unit
+  options:
+  - name: Each protocol run as a sample
+    scores:
+      validity: 1
+      defensibility: 1
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 1
+    weighted: 2.8
+  - name: Design variant / optimizer run as the unit
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 3
+      ease: 4
+      precedent: 4
+    weighted: 4.3
+  - name: One deterministic run per design (no variability)
+    scores:
+      validity: 3
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.7
+  validated_by: []
+  code: src/myoform/stats/
+  file: docs/methodology/decisions/D44_unit_of_analysis.md
+D45:
+  id: D45
+  group: H
+  title: Statistical methods
+  question: Which statistical methods should summarize and test Myoform's results?
+  status: chosen
+  depends_on:
+  - D44
+  - D03
+  choice: Estimation first (median differences, Cliff's delta, 10,000-resample bootstrap CIs); nonparametric tests (Mann-Whitney,
+    Wilcoxon); Holm correction; Kendall tau for rankings
+  choice_option: Nonparametric estimation + Holm-corrected tests
+  options:
+  - name: t-tests and ANOVA on raw scores
+    scores:
+      validity: 2
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 5
+    weighted: 3.85
+  - name: Nonparametric estimation + Holm-corrected tests
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.8
+  - name: Bayesian hierarchical model
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 2
+      cost: 4
+      ease: 2
+      precedent: 3
+    weighted: 3.55
+  validated_by: []
+  code: src/myoform/stats/
+  file: docs/methodology/decisions/D45_statistics.md
+D46:
+  id: D46
+  group: H
+  title: Sensitivity method
+  question: Which method should quantify how much each uncertain parameter drives the results?
+  status: chosen
+  depends_on:
+  - D28
+  - D31
+  choice: Sobol first-order and total indices (Saltelli sampling) on the surrogate; one-at-a-time full-simulation checks at
+    the knee design
+  choice_option: Sobol on surrogate + OAT checks on full model
+  options:
+  - name: One-at-a-time (OAT) only
+    scores:
+      validity: 2
+      defensibility: 3
+      deadline: 5
+      cost: 4
+      ease: 5
+      precedent: 4
+    weighted: 3.6
+  - name: Morris screening
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 4
+      cost: 4
+      ease: 3
+      precedent: 4
+    weighted: 3.45
+  - name: Sobol on surrogate + OAT checks on full model
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 3
+      precedent: 5
+    weighted: 4.45
+  validated_by:
+  - V11
+  - E06
+  code: src/myoform/uq/sobol.py
+  file: docs/methodology/decisions/D46_sensitivity_method.md
+D47:
+  id: D47
+  group: H
+  title: Ablations
+  question: Which components should be switched off to test whether they matter?
+  status: chosen
+  depends_on:
+  - D43
+  choice: 'MUST: coupling off (E02), isotropy forced; STRETCH: mechanics simplified to kinematic, alignment rule off'
+  choice_option: Coupling-off + isotropy-forced (+ STRETCH ablations)
+  options:
+  - name: No ablations
+    scores:
+      validity: 1
+      defensibility: 1
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 2.9
+  - name: Coupling-off + isotropy-forced (+ STRETCH ablations)
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 3
+      ease: 4
+      precedent: 4
+    weighted: 4.3
+  - name: Ablate every component
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 2
+      cost: 1
+      ease: 2
+      precedent: 4
+    weighted: 3.2
+  validated_by:
+  - E02
+  code: experiments/e02_ablation.yaml
+  file: docs/methodology/decisions/D47_ablations.md
+D48:
+  id: D48
+  group: H
+  title: Pre-registration and provenance
+  question: How should pre-registration and result provenance be implemented?
+  status: chosen
+  depends_on:
+  - D03
+  choice: Git tag prereg-v1 on criteria.yaml + experiments.yaml; results written only by code to results/*.json with run IDs
+    and git hash; board/docs read results files; claim linter blocks hand-typed numbers
+  choice_option: Git tag + results files + claim linter
+  options:
+  - name: Written plan in a document
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 4.0
+  - name: Git tag + results files + claim linter
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 4.5
+  - name: External registry (e.g. OSF)
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 5
+      ease: 3
+      precedent: 5
+    weighted: 4.6
+  validated_by: []
+  code: tools/board/scorecard.py, tools/registry/registry.py lint
+  file: docs/methodology/decisions/D48_preregistration_mechanism.md
+D49:
+  id: D49
+  group: H
+  title: Negative results
+  question: How should failed hypotheses and null results be reported?
+  status: chosen
+  depends_on:
+  - D03
+  - D48
+  choice: Report every pre-registered outcome, PASS or FAIL, with estimate, CI, and interpretation; failures get a 'what this
+    tells us' sentence
+  choice_option: Report all outcomes with interpretation
+  options:
+  - name: Report only successes
+    scores:
+      validity: 1
+      defensibility: 1
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.0
+  - name: Report all outcomes with interpretation
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.8
+  - name: Report failures in supplementary material only
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 4.0
+  validated_by: []
+  code: tools/board/scorecard.py
+  file: docs/methodology/decisions/D49_negative_results.md
+D50:
+  id: D50
+  group: I
+  title: Windows environment
+  question: Where should the Python simulation stack and openCARP run on two Windows PCs?
+  status: bench
+  depends_on:
+  - D15
+  choice: Native Windows Python (uv) + PyTorch CUDA for the GPU solver, surrogate, and app; openCARP reference runs in WSL2
+    (or Docker); decided per benchmark
+  choice_option: Native Python + WSL2 for openCARP only
+  options:
+  - name: Everything native on Windows
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 3
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 3.85
+  - name: Native Python + WSL2 for openCARP only
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.6
+  - name: Everything in WSL2
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 4
+      cost: 4
+      ease: 3
+      precedent: 4
+    weighted: 4.15
+  - name: Docker containers
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 3
+      cost: 4
+      ease: 2
+      precedent: 4
+    weighted: 4.05
+  validated_by: []
+  code: tools/doctor.py, HUMAN_STEPS.md section A
+  file: docs/methodology/decisions/D50_windows_environment.md
+D51:
+  id: D51
+  group: I
+  title: Run tracking
+  question: Which tool should record every simulation run's config, code version, seed, machine, and runtime?
+  status: chosen
+  depends_on:
+  - D48
+  choice: Lightweight custom run registry (one JSON record per run in a SQLite index), offline and git-friendly; MLflow optional
+    for surrogate training
+  choice_option: Custom run registry (JSON + SQLite)
+  options:
+  - name: Custom run registry (JSON + SQLite)
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 4.5
+  - name: MLflow
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 4
+      cost: 5
+      ease: 3
+      precedent: 5
+    weighted: 4.4
+  - name: Weights & Biases (cloud)
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 5
+    weighted: 4.5
+  - name: Spreadsheet by hand
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 3.35
+  validated_by: []
+  code: src/myoform/provenance.py
+  file: docs/methodology/decisions/D51_run_tracking.md
+D52:
+  id: D52
+  group: I
+  title: Data format
+  question: Which file format should store simulation outputs?
+  status: chosen
+  depends_on:
+  - D51
+  choice: HDF5 per design (fields, compressed) + one Parquet table of scalars for the whole dataset; large data outside git
+    with checksums
+  choice_option: HDF5 fields + Parquet scalars
+  options:
+  - name: HDF5 fields + Parquet scalars
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 5
+    weighted: 4.9
+  - name: Zarr
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 4
+      cost: 5
+      ease: 3
+      precedent: 4
+    weighted: 4.3
+  - name: NumPy .npz files + CSV
+    scores:
+      validity: 4
+      defensibility: 3
+      deadline: 5
+      cost: 4
+      ease: 5
+      precedent: 3
+    weighted: 4.0
+  validated_by: []
+  code: src/myoform/data/store.py
+  file: docs/methodology/decisions/D52_data_format.md
+D53:
+  id: D53
+  group: I
+  title: App UI stack
+  question: Which technology should build the Windows desktop application?
+  status: chosen
+  depends_on:
+  - D54
+  choice: PySide6 (Qt for Python) + PyVista/VTK 3D views + matplotlib/pyqtgraph charts; packaged with PyInstaller (or Briefcase)
+    into a Windows installer
+  choice_option: PySide6 + PyVista (native Qt)
+  options:
+  - name: PySide6 + PyVista (native Qt)
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 5
+      ease: 3
+      precedent: 4
+    weighted: 4.5
+  - name: Electron or Tauri + Python backend
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 2
+      cost: 4
+      ease: 2
+      precedent: 4
+    weighted: 3.4
+  - name: Packaged local web app (Streamlit / Gradio)
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 4.0
+  validated_by: []
+  code: app/ (src/myoform_app/)
+  file: docs/methodology/decisions/D53_app_ui_stack.md
+D54:
+  id: D54
+  group: I
+  title: App compute model
+  question: Which computations should the app run interactively, and which in the background or offline?
+  status: chosen
+  depends_on:
+  - D31
+  - D30
+  choice: Surrogate (ONNX Runtime, CPU) for interactive predictions < 1 s; full simulation queued in a background worker (GPU
+    if present); precomputed results for baselines and named candidates
+  choice_option: ONNX surrogate live + background full-sim queue
+  options:
+  - name: ONNX surrogate live + background full-sim queue
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.6
+  - name: Precomputed lookup table only
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.9
+  - name: Full simulation on every change
+    scores:
+      validity: 5
+      defensibility: 3
+      deadline: 3
+      cost: 1
+      ease: 3
+      precedent: 2
+    weighted: 3.1
+  validated_by:
+  - V08
+  code: src/myoform_app/compute/
+  file: docs/methodology/decisions/D54_app_compute.md
+D55:
+  id: D55
+  group: I
+  title: Documentation toolchain
+  question: Which toolchain should build the Markdown sources into PDF and DOCX?
+  status: chosen
+  depends_on: []
+  choice: Markdown + LaTeX math -> pandoc -> XeLaTeX (PDF) and DOCX, custom template + callout filter; figures from code (matplotlib,
+    graphviz)
+  choice_option: pandoc + XeLaTeX + figures from code
+  options:
+  - name: pandoc + XeLaTeX + figures from code
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 4
+      ease: 4
+      precedent: 5
+    weighted: 4.75
+  - name: Typst
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 4.3
+  - name: Quarto
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 4.45
+  - name: Word documents by hand
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 2
+      cost: 5
+      ease: 3
+      precedent: 3
+    weighted: 3.1
+  validated_by: []
+  code: tools/docs/, tools/figures/
+  file: docs/methodology/decisions/D55_docs_toolchain.md
+D56:
+  id: D56
+  group: I
+  title: Parallel work organization
+  question: How should the build be split across Claude Code sessions, machines, and team members?
+  status: chosen
+  depends_on:
+  - D50
+  choice: Track 0 (contracts, stubs, benchmarks) first; then 4 tracks in git worktrees (A sim core, B scaffold + data, C surrogate
+    + optimizer + validation, D app); integration track; Learning output style for core numerics; weekly swap drills
+  choice_option: Contract-first tracks in worktrees
+  options:
+  - name: One session, sequential
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 1
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 3.9
+  - name: Contract-first tracks in worktrees
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 4
+      ease: 3
+      precedent: 4
+    weighted: 4.55
+  - name: Many tracks without contracts
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 3
+      cost: 3
+      ease: 3
+      precedent: 2
+    weighted: 2.45
+  validated_by: []
+  code: docs/tasks/, worktrees/
+  file: docs/methodology/decisions/D56_parallel_work.md
+D57:
+  id: D57
+  group: I
+  title: Scope tiers and kill switches
+  question: How is scope protected so the December 31 freeze yields a complete, validated loop?
+  status: chosen
+  depends_on:
+  - D09
+  - D13
+  - D15
+  - D20
+  - D56
+  choice: Three tiers (MUST / STRETCH / POST-GARSEF) with dated kill switches; end-to-end loop on the simplest model by Dec
+    14
+  choice_option: Tiered scope with dated kill switches
+  options:
+  - name: Build everything, hope it fits
+    scores:
+      validity: 3
+      defensibility: 2
+      deadline: 1
+      cost: 3
+      ease: 4
+      precedent: 1
+    weighted: 2.3
+  - name: Tiered scope with dated kill switches
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 5
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 4.65
+  - name: Minimal scope only
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.9
+  validated_by: []
+  code: docs/spec/18-milestones.md
+  file: docs/methodology/decisions/D57_scope_and_kill_switches.md
+D58:
+  id: D58
+  group: J
+  title: Patient-specific scope and gating
+  question: Should Myoform become patient-specific (MRI-driven), and how should that work be scoped against the Dec 31 freeze?
+  status: chosen
+  depends_on:
+  - D08
+  - D57
+  choice: 'Build it as Track E, first-priority STRETCH: generic pipeline remains the MUST core; Track E starts imaging work
+    immediately and patient-specific optimization once the generic loop runs (Dec 14 gate)'
+  choice_option: 'Track E: gated first-priority stretch'
+  options:
+  - name: Generic only (no MRI)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 4.35
+  - name: MRI scar shapes as test scenarios only
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 3
+    weighted: 3.9
+  - name: 'Track E: gated first-priority stretch'
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 3
+      cost: 3
+      ease: 3
+      precedent: 3
+    weighted: 3.9
+  - name: Patient-specific as the MUST core
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 1
+      cost: 2
+      ease: 2
+      precedent: 3
+    weighted: 3.05
+  validated_by:
+  - V14
+  - E12
+  code: src/myoform/imaging/, src/myoform/patient/
+  file: docs/methodology/decisions/D58_patient_specific_scope.md
+D59:
+  id: D59
+  group: J
+  title: Imaging data source
+  question: Which imaging modality and which data source should drive patient-specific substrates?
+  status: chosen
+  depends_on:
+  - D58
+  choice: LGE-MRI (scar) as primary, cine MRI (wall motion) as optional loading input; public, de-identified research datasets
+    with expert infarct labels (e.g. EMIDEC; VERIFY access and license); no new human-subject data
+  choice_option: Public LGE-MRI datasets with expert labels
+  options:
+  - name: Public LGE-MRI datasets with expert labels
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.6
+  - name: Public cine-MRI datasets only (no scar contrast)
+    scores:
+      validity: 2
+      defensibility: 3
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 3.45
+  - name: Hospital or clinical partner data
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 1
+      cost: 4
+      ease: 1
+      precedent: 4
+    weighted: 3.55
+  - name: Synthetic infarct shapes
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.45
+  validated_by:
+  - V14
+  code: src/myoform/imaging/datasets.py
+  file: docs/methodology/decisions/D59_imaging_data_source.md
+D60:
+  id: D60
+  group: J
+  title: Image-to-model pipeline
+  question: How should a patient's MRI become the host-layer substrate and patch footprint in the bilayer model?
+  status: chosen
+  depends_on:
+  - D59
+  - D08
+  choice: Expert labels first (automated segmentation as STRETCH) -> scar transmurality on the AHA 17-segment bullseye ->
+    local 2D chart under the infarct -> host-layer scar/BZ masks + patch footprint (infarct + margin)
+  choice_option: Bullseye chart -> bilayer substrate
+  options:
+  - name: Bullseye chart -> bilayer substrate
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 4
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 4.35
+  - name: Patient-specific 3D LV mesh
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 1
+      cost: 1
+      ease: 1
+      precedent: 5
+    weighted: 3.2
+  - name: Scalar descriptors only (scar size, location)
+    scores:
+      validity: 2
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 3.55
+  validated_by:
+  - V14
+  code: src/myoform/imaging/, src/myoform/patient/substrate.py
+  file: docs/methodology/decisions/D60_image_to_model.md
+D61:
+  id: D61
+  group: J
+  title: Per-patient optimization strategy
+  question: How should scaffold optimization be personalized efficiently across many patients?
+  status: chosen
+  depends_on:
+  - D60
+  - D31
+  - D32
+  choice: Conditional deep ensemble f(x, p) trained across patient substrates; per-patient qNEHVI warm-started from the generic
+    front; every reported patient design verified by full simulation on that patient's substrate
+  choice_option: Conditional surrogate + warm-started per-patient BO
+  options:
+  - name: Full optimization from scratch per patient
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 1
+      cost: 1
+      ease: 4
+      precedent: 4
+    weighted: 3.4
+  - name: Conditional surrogate + warm-started per-patient BO
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 3
+      cost: 4
+      ease: 3
+      precedent: 3
+    weighted: 4.05
+  - name: Pick from the generic front per patient
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.9
+  validated_by:
+  - E12
+  code: src/myoform/patient/optimize.py
+  file: docs/methodology/decisions/D61_patient_optimization.md
+D62:
+  id: D62
+  group: J
+  title: Patient-level validation
+  question: How should the benefit of personalization be tested?
+  status: chosen
+  depends_on:
+  - D61
+  - D44
+  - D45
+  choice: Unit = patient; leave-patient-out surrogate tests; per patient compare personalized vs best generic design vs hexagonal
+    baseline on that patient's substrate (full simulation); pre-registered H6
+  choice_option: Leave-patient-out + paired per-patient comparison
+  options:
+  - name: Show a few impressive patient cases
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 3.35
+  - name: Leave-patient-out + paired per-patient comparison
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 3
+      cost: 3
+      ease: 3
+      precedent: 5
+    weighted: 4.1
+  - name: Random split of patient simulations
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 4
+      ease: 5
+      precedent: 3
+    weighted: 3.3
+  validated_by:
+  - E12
+  code: experiments/e12_patients.yaml
+  file: docs/methodology/decisions/D62_patient_validation.md
+D63:
+  id: D63
+  group: J
+  title: Cell source assumption
+  question: Which cell source and patch composition does Myoform assume, and does the choice change the model?
+  status: chosen
+  depends_on:
+  - D13
+  choice: Source-agnostic iPSC-cardiomyocyte electrophysiology (autologous or allogeneic); maturity swept (E09); stromal/fibroblast
+    fraction as a STRETCH parameter
+  choice_option: Source-agnostic iPSC-CM model
+  options:
+  - name: Source-agnostic iPSC-CM model
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 4.65
+  - name: Model autologous vs allogeneic differences
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 3
+      cost: 4
+      ease: 3
+      precedent: 2
+    weighted: 3.05
+  - name: Add explicit fibroblast/stromal coupling
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 2
+      cost: 3
+      ease: 2
+      precedent: 4
+    weighted: 3.5
+  validated_by:
+  - E09
+  code: src/myoform/ep/cells/
+  file: docs/methodology/decisions/D63_cell_source.md
+D64:
+  id: D64
+  group: J
+  title: Depth-resolved host substrate
+  question: An epicardial patch couples to whatever lies directly beneath it. How should the substrate represent where in
+    the wall the scar sits?
+  status: chosen
+  depends_on:
+  - D60
+  - D08
+  - D09
+  choice: 'Depth-profile reduction: keep the transmural fibrosis profile and reduce it to epicardial-adjacent viability, total
+    transmural burden, and scar depth distribution, giving a four-way contact class map'
+  choice_option: Depth-profile reduction (3 numbers, 4 contact classes)
+  options:
+  - name: Depth-profile reduction (3 numbers, 4 contact classes)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 4.25
+  - name: Keep the single transmurality scalar (status quo)
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 3.55
+  - name: Three-layer host (epi / mid / endo sheets)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 2
+      cost: 2
+      ease: 2
+      precedent: 3
+    weighted: 3.0
+  - name: Full 3D transmural wedge host layer
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 1
+      cost: 1
+      ease: 1
+      precedent: 5
+    weighted: 3.2
+  validated_by:
+  - V15
+  code: src/myoform/imaging/depth_profile.py, src/myoform/patient/substrate.py
+  file: docs/methodology/decisions/D64_depth_resolved_substrate.md
+D65:
+  id: D65
+  group: J
+  title: Curved-surface patch charting
+  question: The scaffold is designed in a flat chart and implanted on a curved epicardium. How should the mapping between
+    them be handled?
+  status: chosen
+  depends_on:
+  - D60
+  - D64
+  - D11
+  choice: Least-squares conformal map of the epicardial patch off the reconstructed surface, carrying the metric distortion
+    tensor; area distortion bounded and reported; charts partitioned with placed seams above tolerance
+  choice_option: Least-squares conformal map + metric distortion tensor
+  options:
+  - name: Least-squares conformal map + metric distortion tensor
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 3
+      cost: 4
+      ease: 3
+      precedent: 4
+    weighted: 3.7
+  - name: Flat local chart, curvature ignored (status quo)
+    scores:
+      validity: 2
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.45
+  - name: Area-preserving (authalic) projection
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 3
+      cost: 4
+      ease: 3
+      precedent: 3
+    weighted: 3.15
+  - name: Design directly on the 3D surface mesh, no chart
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 1
+      cost: 2
+      ease: 1
+      precedent: 2
+    weighted: 2.85
+  validated_by:
+  - V16
+  code: src/myoform/imaging/surface.py, src/myoform/patient/chart.py
+  file: docs/methodology/decisions/D65_curved_surface_charting.md
+D66:
+  id: D66
+  group: J
+  title: Singularity handling
+  question: A director field on a curved patch with a prescribed boundary can be forced to contain a point where direction
+    is undefined. What is the policy?
+  status: chosen
+  depends_on:
+  - D65
+  - D11
+  - D06
+  choice: Compute the index before designing; reshape the footprint; soften the boundary condition to a scored penalty; print
+    designed isotropic infill where order collapses. Reject-and-reselect if an index survives. Relocation and chart partitioning
+    are STRETCH.
+  choice_option: 'Staircase: index check, footprint reshape, softened boundary, designed isotropic infill'
+  options:
+  - name: 'Staircase: index check, footprint reshape, softened boundary, designed isotropic infill'
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 5
+      cost: 5
+      ease: 4
+      precedent: 3
+    weighted: 4.45
+  - name: Detect and relocate the defect to minimal sensitivity
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 1
+      cost: 2
+      ease: 1
+      precedent: 3
+    weighted: 2.95
+  - name: Ignore it and hope the index is always zero
+    scores:
+      validity: 1
+      defensibility: 1
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 1
+    weighted: 2.8
+  - name: Forbid curved charting entirely (stay flat)
+    scores:
+      validity: 2
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 3.65
+  validated_by:
+  - V16
+  code: src/myoform/patient/chart.py, src/myoform/design/director.py
+  file: docs/methodology/decisions/D66_singularity_handling.md
+D67:
+  id: D67
+  group: I
+  title: Demo priority and tangibles
+  question: A generalist judge cannot evaluate the mathematics but can evaluate a product they see and handle. How much of
+    the demo should be guaranteed, and what should it depend on?
+  status: chosen
+  depends_on:
+  - D53
+  - D54
+  - D65
+  choice: 'Split the 3D viewport: the animated reentry-versus-patch view is a MUST, independent of E3D-2; the patient-heart
+    view stays conditional on K12. Core demo ready by Dec 15. The K6 fallback must keep the animation as a rendered clip.
+    Printed lattices become a hands-on stiffness station.'
+  choice_option: Split viewport, MUST animation, Dec 15 demo, hands-on lattices
+  options:
+  - name: Split viewport, MUST animation, Dec 15 demo, hands-on lattices
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 4.2
+  - name: Keep the whole viewport gated behind E3D-2 and build it last (status quo)
+    scores:
+      validity: 4
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 4.15
+  - name: Make the whole viewport MUST, including the patient-heart view
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 2
+      cost: 3
+      ease: 2
+      precedent: 3
+    weighted: 2.7
+  - name: Drop the 3D views; static screenshots only
+    scores:
+      validity: 3
+      defensibility: 2
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 3.6
+  validated_by:
+  - V12
+  code: app/ (src/myoform_app/views/activation.py, views/patient3d.py)
+  file: docs/methodology/decisions/D67_demo_priority_and_tangibles.md
+D68:
+  id: D68
+  group: I
+  title: Judge-driven exploration and live simulation
+  question: 'D67 guaranteed a demo that replays real results. The owners want more: a judge who can choose any patient in
+    the atlas, put a patch wherever they like on that heart, design the scaffold, run the simulation and watch it, and see
+    everything the project knows. How much of that can be live and still be honest, and how do we keep it from endangering
+    the results?'
+  status: chosen
+  depends_on:
+  - D19
+  - D53
+  - D54
+  - D65
+  - D66
+  - D67
+  choice: 'A judge-driven app on top of D67''s replay floor: a multi-dataset patient atlas, a 3D heart viewport, a patch of
+    the judge''s choice with live footprint checks, and four simulation tiers - instant surrogate, quick-look beat, single
+    S1-S2 test, and the full study protocol run live at the study''s exact settings (checked by V17). Every result carries
+    a tier label. Judge runs never enter the study dataset. Feature work runs in its own lanes with a dated drop order, and
+    the science freeze (M6) does not move.'
+  choice_option: Judge-driven app with tiered live simulation on top of the replay floor
+  options:
+  - name: Judge-driven app with tiered live simulation on top of the replay floor
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 3
+      ease: 3
+      precedent: 4
+    weighted: 4.2
+  - name: Replay-only demo of precomputed results (D67 as it stands)
+    scores:
+      validity: 4
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 4.15
+  - name: Full live protocol only, no intermediate tiers
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 2
+      cost: 3
+      ease: 2
+      precedent: 3
+    weighted: 3.4
+  - name: Hosted web app with server-side simulation
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 2
+      cost: 2
+      ease: 2
+      precedent: 3
+    weighted: 2.55
+  validated_by:
+  - V17
+  - V12
+  code: repo/src/myoform_app/ (atlas/, viewport/, planner/, simconsole/, evidence/), repo/src/myoform/live/ (tiers, streaming,
+    config hash)
+  file: docs/methodology/decisions/D68_judge_driven_exploration.md
+D69:
+  id: D69
+  group: J
+  title: Multi-dataset atlas and clinical outputs
+  question: Track E was planned on one public dataset. A single dataset means one scanner population, one labelling team and
+    one slice thickness, and its outputs were described in modelling terms a clinician would not use. Should the patient pipeline
+    span several datasets and speak clinical language?
+  status: chosen
+  depends_on:
+  - D58
+  - D59
+  - D60
+  - D64
+  choice: 'Build a patient atlas from every public LGE dataset whose license and the fair''s review committee allow (candidates:
+    EMIDEC, MyoPS 2020, LGE-Mi40; all VERIFY), harmonized into one case format with a dataset card per case. Report every
+    case in clinical terms: AHA 17-segment transmurality grade (0-4), infarct size as percent of LV myocardium, gray-zone
+    (border-zone) mass, territory. Test transfer with a leave-dataset-out split, propagate segmentation uncertainty into the
+    design, and run an exploratory clinical construct check (V18).'
+  choice_option: Multi-dataset atlas with clinical-language outputs and leave-dataset-out testing
+  options:
+  - name: Multi-dataset atlas with clinical-language outputs and leave-dataset-out testing
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 3
+      cost: 4
+      ease: 3
+      precedent: 5
+    weighted: 4.25
+  - name: Single dataset as planned (D59)
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 4
+    weighted: 4.0
+  - name: Multi-dataset atlas without clinical-language outputs
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 4.0
+  - name: Seek private hospital data through a mentor
+    scores:
+      validity: 5
+      defensibility: 4
+      deadline: 1
+      cost: 2
+      ease: 1
+      precedent: 4
+    weighted: 3.05
+  validated_by:
+  - V14
+  - V15
+  - V18
+  code: repo/src/myoform/imaging/atlas.py, imaging/aha17.py, imaging/clinical_metrics.py, imaging/seg_uncertainty.py; results/atlas_index.json,
+    results/v18_construct.json
+  file: docs/methodology/decisions/D69_atlas_and_clinical_outputs.md
+D70:
+  id: D70
+  group: C
+  title: Arrhythmia mechanism scope
+  question: Myoform's safety objective is reentry inducibility. Large-animal studies of injected stem-cell cardiomyocytes
+    found engraftment arrhythmias that were mostly focal and automatic, not reentrant. Computational studies of epicardial
+    patches predict reentry dominates. How should the claim be stated, and should Myoform test the focal mechanism at all?
+  status: chosen
+  depends_on:
+  - D04
+  - D18
+  - D19
+  - D24
+  choice: 'State the claim as the reentrant component of patch-associated arrhythmia, cite both lines of evidence on the medical
+    and judge-facing pages, and add an exploratory focal-source scenario (E13): graft automaticity switched on at the three
+    maturity presets, measuring whether ectopic beats from the patch capture the host and whether they trigger reentry, for
+    the baselines and named candidates only.'
+  choice_option: Scope the claim to reentry and add the exploratory focal-source scenario
+  options:
+  - name: Scope the claim to reentry and add the exploratory focal-source scenario
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 4.45
+  - name: Narrow the wording only, no focal scenario
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 4.35
+  - name: Keep the current wording (reentry only, counter-evidence not discussed)
+    scores:
+      validity: 2
+      defensibility: 1
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 2
+    weighted: 3.15
+  - name: Make focal arrhythmia a second confirmatory objective
+    scores:
+      validity: 4
+      defensibility: 3
+      deadline: 1
+      cost: 2
+      ease: 2
+      precedent: 3
+    weighted: 2.6
+  validated_by:
+  - V13
+  code: repo/src/myoform/ep/automaticity.py, repo/src/myoform/experiments/e13_focal.py; results/e13_focal.json
+  file: docs/methodology/decisions/D70_arrhythmia_mechanism_scope.md
+D71:
+  id: D71
+  group: I
+  title: Autonomous multi-lane execution
+  question: The owners can supervise a few hours a day, and the schedule needs more than that. They want Claude Code to keep
+    working as long as they allow it, finding its own next task, running many instances at once, and never trading quality
+    for speed. How should parallel autonomous work be organised so it stays correct, reviewable and explainable by the owners?
+  status: chosen
+  depends_on:
+  - D56
+  - D57
+  choice: A supervisor on each PC runs several headless lanes (claude -p), each in its own git worktree and branch, each taking
+    one task at a time from a shared claim queue built from docs/tasks/. Lanes open pull requests into a dev branch; an integrator
+    lane merges only green, reviewed PRs; a planner lane proposes new tasks from failures, gaps and coherence reports; owners
+    promote dev to main at milestones. Definition of done, the lane guard hook and the reviewer verdict are enforced, not
+    suggested. Core numerics are fully written by lanes and turned into owner exercises instead of blocking TODO(human) gaps.
+  choice_option: Supervisor-driven headless lanes with a claim queue, integrator, planner and enforced gates
+  options:
+  - name: Supervisor-driven headless lanes with a claim queue, integrator, planner and enforced gates
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 3
+      ease: 3
+      precedent: 4
+    weighted: 3.95
+  - name: Manual track windows, at most four, owners supervising (D56 as it stands)
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 2
+      cost: 5
+      ease: 4
+      precedent: 4
+    weighted: 3.95
+  - name: One interactive agent team (experimental feature) led by one session
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 4
+      cost: 3
+      ease: 2
+      precedent: 2
+    weighted: 3.0
+  - name: One long-running session that loops over the task list
+    scores:
+      validity: 3
+      defensibility: 3
+      deadline: 3
+      cost: 4
+      ease: 4
+      precedent: 2
+    weighted: 3.15
+  validated_by:
+  - V12
+  code: tools/orchestrate/ (supervisor.py, taskq.py, lanes.example.yaml, prompts/), .claude/hooks/protect_files.py (lane guard),
+    .claude/agents/integrator.md, .claude/agents/planner.md
+  file: docs/methodology/decisions/D71_autonomous_multi_lane_execution.md
+D72:
+  id: D72
+  group: H
+  title: Adversity protocol
+  question: The owners want a project that navigates obstacles and bad results and ends as a success whatever happens. A project
+    cannot guarantee that its hypotheses come out true without cheating. What can it guarantee, and how is that built in before
+    the results exist?
+  status: chosen
+  depends_on:
+  - D48
+  - D49
+  - D57
+  choice: 'Pre-write the outcome map: for every hypothesis, kill switch and validation study, the claim the board makes if
+    it passes, if it fails and if it is inconclusive, which panel changes and which follow-up runs. Reserve 15% of the production
+    compute for labelled exploratory follow-ups chosen by rule, not by taste. Keep the obstacle records and decisions as a
+    visible evolution log in the app and on the board. Success is defined as a pre-registered, verified answer plus a working
+    tool, in either direction.'
+  choice_option: Pre-written outcome map, rule-based follow-up reserve, visible evolution log
+  options:
+  - name: Pre-written outcome map, rule-based follow-up reserve, visible evolution log
+    scores:
+      validity: 5
+      defensibility: 5
+      deadline: 4
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 4.45
+  - name: Handle bad results as they come (D49 and obstacle records as they stand)
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 4
+      cost: 5
+      ease: 5
+      precedent: 3
+    weighted: 4.15
+  - name: Iterate the model until the results come out positive
+    scores:
+      validity: 1
+      defensibility: 1
+      deadline: 3
+      cost: 3
+      ease: 3
+      precedent: 1
+    weighted: 1.9
+  - name: Pre-register only the positive story
+    scores:
+      validity: 2
+      defensibility: 1
+      deadline: 5
+      cost: 5
+      ease: 5
+      precedent: 1
+    weighted: 3.05
+  validated_by:
+  - V10
+  - V12
+  code: docs/methodology/ADVERSITY_PLAYBOOK.md, registries/criteria.yaml (exploratory, reserve), tools/board/scorecard.py
+  file: docs/methodology/decisions/D72_adversity_protocol.md
+D73:
+  id: D73
+  group: I
+  title: Continuous autonomy and parallel learning
+  question: The owners want Myoform finished before every deadline with no loss of quality, and they do not want development
+    to stop so they can be taught. They still need to understand every line for judging. How should the lanes run, and where
+    does the learning happen?
+  status: chosen
+  depends_on:
+  - D56
+  - D71
+  - D72
+  choice: 'Run every lane on the PC from the start (nine work lanes, a learn lane, the integrator and a planner on pc1, with
+    the C, D and E lanes on pc1 until the second PC joins). Each lane moves straight to its next task, with a fresh session
+    per task. Sessions never pause to teach: there are no TODO(human) gaps and no explanations in chat. After every merge
+    the integrator queues a learn task, and the learn lane writes a plain-language code-guide entry (and, for core numerics,
+    an owner exercise) that a fresh reviewer checks against the merged code. The quality gates of D71 and the integrity rules
+    of D72 do not change.'
+  choice_option: All lanes now, continuous, separate learn lane, unchanged gates
+  options:
+  - name: All lanes now, continuous, separate learn lane, unchanged gates
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 5
+      cost: 3
+      ease: 4
+      precedent: 4
+    weighted: 4.05
+  - name: 'Keep D71 as written: three work lanes per PC, exercises inside each work lane'
+    scores:
+      validity: 4
+      defensibility: 4
+      deadline: 3
+      cost: 4
+      ease: 4
+      precedent: 4
+    weighted: 3.8
+  - name: All lanes now with looser gates (skip reviewer or coherence) for speed
+    scores:
+      validity: 1
+      defensibility: 1
+      deadline: 5
+      cost: 4
+      ease: 4
+      precedent: 1
+    weighted: 2.55
+  - name: Interactive sessions only, owners taught as code is written
+    scores:
+      validity: 4
+      defensibility: 5
+      deadline: 1
+      cost: 5
+      ease: 3
+      precedent: 4
+    weighted: 3.65
+  code: tools/orchestrate/lanes.yaml, tools/orchestrate/prompts/lane_rules.md, tools/orchestrate/prompts/integrate.md, docs/tasks/LEARN-code-guide.md,
+    preferences.toml [teaching] and [machine]
+  file: docs/methodology/decisions/D73_continuous_autonomy_and_parallel_learning.md

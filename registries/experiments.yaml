@@ -1,0 +1,115 @@
+# Experiment registry. Each experiment has its own mini-PDF in docs/methodology/experiments/.
+# n counts independent units (designs or optimizer runs), never repeated deterministic runs.
+E01:
+  title: Baseline architectures
+  tier: MUST
+  hypotheses: [H1]
+  purpose: "Characterize safety (f1) and force (f2) of conventional scaffolds so the optimized designs have something honest to beat."
+  independent_variable: "architecture: isotropic (no fiber field, the Rosales assumption), rectilinear 0/90, angle-ply +-30, regular hexagonal (Castilho-type)"
+  dependent_variables: [f1_inducibility, f2_force, cv_longitudinal, cv_transverse, anisotropy_ratio]
+  controls: "same patch size, cell model, maturity scenario, host/scar geometry, protocol grid"
+  n: "each baseline evaluated at 8 variants (fiber-noise seeds and small parameter jitter) = 32 designs"
+  analysis: "medians with bootstrap 95% CIs; pairwise Cliff's delta"
+E02:
+  title: Coupling ablation
+  tier: MUST
+  hypotheses: [H3]
+  purpose: "Show the strain -> Cx43 mechanism changes which designs are optimal."
+  independent_variable: "coupling ON (nominal law) vs OFF (c = 1 everywhere)"
+  dependent_variables: [pareto_set_membership, rank_correlation_kendall_tau, named_candidates]
+  controls: "identical design set (the E03 evaluated designs re-run with coupling off)"
+  n: "all E03 designs (>= 200) paired"
+  analysis: "Kendall tau between rankings; Jaccard overlap of Pareto sets; paired Wilcoxon on f1"
+E03:
+  title: Main multi-objective optimization
+  tier: MUST
+  hypotheses: [H1]
+  purpose: "Find the Pareto front of architectures trading inducibility against force; name the knee and both extremes."
+  procedure: "128 Sobol initial designs -> ensemble surrogate -> qNEHVI batches of q = 8 -> full simulation -> retrain; stop at 512 simulations or hypervolume plateau"
+  dependent_variables: [pareto_front, hypervolume_trace, named_candidates]
+  analysis: "final front, knee detection, comparison of named candidates vs best baseline (bootstrap CI on differences)"
+E04:
+  title: Optimizer comparison at equal budget
+  tier: MUST
+  hypotheses: [H2]
+  independent_variable: "qNEHVI vs NSGA-II vs Sobol sampling vs random search (ParEGO optional)"
+  dependent_variables: [hypervolume_at_budget, evaluations_to_95pct_reference_hv]
+  controls: "same simulator, same budget (150 full simulations each), same reference point"
+  n: "5 independent seeds per optimizer (unit = optimizer run)"
+  analysis: "median HV with bootstrap CI; Mann-Whitney U with Holm correction across 3 comparisons"
+E05:
+  title: Surrogate comparison and learning curve
+  tier: MUST
+  hypotheses: [H5]
+  independent_variable: "deep ensemble MLP vs Gaussian process vs gradient-boosted trees vs linear baseline; training size N"
+  dependent_variables: [rmse, kendall_tau, pareto_membership_accuracy, interval_coverage]
+  n: "held-out random split (20%) + held-out region split; 3 repeats per N"
+  analysis: "learning curves; calibration plot; pre-registered thresholds"
+E06:
+  title: Global sensitivity of the coupling assumption
+  tier: MUST
+  hypotheses: [H4]
+  independent_variable: "coupling gain (incl. reversed sign), s_half, Hill n, alpha, transverse fraction, alignment strength, graft-host coupling, maturity"
+  dependent_variables: [sobol_first_order, sobol_total, top_candidate_rank_stability]
+  procedure: "Saltelli sampling on the surrogate (~1e5 evaluations) + one-at-a-time full-simulation checks at the knee design"
+  analysis: "Sobol indices with bootstrap CIs; fraction of parameter space where named candidates beat best baseline"
+E07:
+  title: High-fidelity re-simulation of named candidates
+  tier: MUST
+  hypotheses: [H1, H5]
+  independent_variable: "fidelity: production (dx, cell model, protocol grid) vs high (finer dx, detailed iPSC-CM model, denser protocol grid, more sites)"
+  dependent_variables: [f1, f2, rank_agreement]
+  n: "3 named candidates + 2 best baselines, each with 8 variants"
+  analysis: "does the ranking survive? bootstrap CI on differences at high fidelity"
+E08:
+  title: 2D bilayer vs thin 3D slab
+  tier: STRETCH
+  hypotheses: [H4]
+  independent_variable: "geometry: bilayer 2D vs 3D slab with real thickness"
+  dependent_variables: [f1, f2, activation_time_difference]
+  n: "10 designs spanning the front"
+  analysis: "rank correlation between 2D and 3D; Bland-Altman of f1"
+E09:
+  title: Maturity scenarios
+  tier: MUST
+  hypotheses: [H4]
+  independent_variable: "EHT maturity: immature (10% conductivity, iPSC kinetics) vs intermediate vs mature (90%)"
+  dependent_variables: [f1, f2, candidate_ranking]
+  n: "named candidates + baselines x 3 scenarios x 8 variants"
+  analysis: "interaction plot; is the optimum robust to maturation over weeks?"
+E10:
+  title: Cost of printability
+  tier: STRETCH
+  hypotheses: [H1]
+  independent_variable: "optimization with vs without MEW manufacturability constraints"
+  dependent_variables: [hypervolume_loss, distance_between_fronts]
+  analysis: "hypervolume difference; how much performance the printability constraint costs"
+E11:
+  title: Graft-host coupling strength
+  tier: MUST
+  hypotheses: [H4]
+  independent_variable: "interface coupling scale 0.05 -> 1.0"
+  dependent_variables: [f1, candidate_ranking]
+  purpose: "Connect to the computational EA literature (weak coupling worsens EA) and test whether the design advantage survives poor engraftment."
+  analysis: "dose-response curves with bootstrap bands"
+E12:
+  title: Patient-specific cohort (Track E)
+  tier: STRETCH-PRIORITY-1
+  hypotheses: [H6]
+  purpose: "Test whether scaffolds optimized for an individual patient's MRI-derived infarct substrate beat the best generic design on that patient's heart."
+  independent_variable: "design source per held-out patient: personalized (conditional surrogate + 40-64 refinement simulations) vs best generic design vs regular-hexagonal baseline"
+  dependent_variables: [f1, f2, paired_f1_difference, leave_patient_out_kendall_tau]
+  controls: "same solver, protocol grid, coupling (nominal), maturity; patient substrate from public de-identified LGE-MRI with expert labels"
+  n: "unit = patient; target 15-30 training patients and 10-20 held-out patients (VERIFY dataset size); fewer than 10 usable -> descriptive case series"
+  analysis: "paired Wilcoxon on f1 difference across held-out patients; median difference with bootstrap CI; fraction of patients helped; leave-patient-out surrogate metrics"
+E13:
+  title: Focal-source scenario (exploratory)
+  tier: SHOULD-EXPLORATORY
+  hypotheses: []
+  purpose: "Test whether scaffold architecture changes whether spontaneous beats from an immature patch capture the host heart and trigger reentry, the focal mechanism animal studies of injected cells report (D70)."
+  independent_variable: "design (4 baselines + named candidates) x maturity preset (3) x graft-host coupling (5 levels), graft automaticity on"
+  dependent_variables: [host_capture_fraction, capture_rate_ratio, ectopic_triggered_reentry]
+  controls: "same solver, cell models, substrate and footprint as E01; automaticity off is the reference (E01/E11 runs)"
+  n: "unit = design variant; 8 variants per design x maturity x coupling cell"
+  analysis: "descriptive: medians with bootstrap 95% CIs by design; no hypothesis test, no threshold (exploratory, D72)"
+

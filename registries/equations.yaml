@@ -1,0 +1,172 @@
+# Equation registry: every equation used in code, docs, board, and app, with symbols and units.
+# Board and docs pull LaTeX from here; code cites the ID in a comment next to the implementation.
+EQ-MONO:
+  name: Monodomain equation
+  latex: '\chi\left(C_m \frac{\partial V_m}{\partial t} + I_{\mathrm{ion}}(V_m,\mathbf{s})\right) = \nabla\cdot(\boldsymbol{\sigma}_m \nabla V_m) + I_{\mathrm{stim}}'
+  symbols: {V_m: "transmembrane potential (mV)", chi: "surface-to-volume ratio (1/cm)", C_m: "membrane capacitance (uF/cm^2)",
+            I_ion: "ionic current density from the cell model (uA/cm^2)", s: "cell-model state variables", sigma_m: "monodomain conductivity tensor (S/m)"}
+  used_in: [D12, M5, P4, V01]
+EQ-SIGMA:
+  name: Fiber-aligned conductivity tensor
+  latex: '\boldsymbol{\sigma} = \sigma_T\,\mathbf{I} + (\sigma_L - \sigma_T)\,\mathbf{f}\otimes\mathbf{f}'
+  symbols: {f: "unit fiber direction", sigma_L: "conductivity along fibers", sigma_T: "conductivity across fibers"}
+  used_in: [D17, MA4, M5]
+EQ-SIGMA-CX43:
+  name: Cx43-scaled conductivities
+  latex: '\sigma_L(\mathbf{x}) = \sigma_L^{0}\, c(\mathbf{x})^{\alpha}, \quad \sigma_T(\mathbf{x}) = \sigma_T^{0}\, \big(1 + \tau\,(c(\mathbf{x})^{\alpha}-1)\big)'
+  symbols: {c: "relative Cx43 expression", alpha: "conductance exponent", tau: "transverse fraction of the effect"}
+  used_in: [D27, M7]
+EQ-COUPLE:
+  name: Strain-to-Cx43 coupling law (assumed, swept)
+  latex: 'c(s) = 1 + G\,\frac{s^{n}}{s_{1/2}^{\,n} + s^{n}}'
+  symbols: {s: "cyclic fiber-stretch amplitude (fraction)", G: "gain", s_half: "half-saturation stretch", n: "Hill exponent"}
+  used_in: [D26, M7, E06]
+EQ-CV-SCALING:
+  name: Conduction velocity scaling with conductivity
+  latex: '\theta \propto \sqrt{\sigma} \;\Rightarrow\; \frac{\theta_2}{\theta_1} = \left(\frac{c_2}{c_1}\right)^{\alpha/2}'
+  used_in: [D27, M5, V07]
+EQ-WAVELENGTH:
+  name: Reentry wavelength
+  latex: '\lambda = \theta \times \mathrm{ERP}'
+  symbols: {theta: "conduction velocity", ERP: "effective refractory period"}
+  used_in: [M5, P7, D04]
+EQ-MS:
+  name: Mitchell-Schaeffer two-variable model
+  latex: '\frac{dv}{dt} = \frac{h\,v^2(1-v)}{\tau_{in}} - \frac{v}{\tau_{out}} + J_{stim},\quad \frac{dh}{dt} = \begin{cases}(1-h)/\tau_{open} & v<v_{gate}\\ -h/\tau_{close} & v\ge v_{gate}\end{cases}'
+  used_in: [D13, M3]
+EQ-HH:
+  name: Hodgkin-Huxley membrane equation
+  latex: 'C_m\frac{dV}{dt} = -\bar g_{Na} m^3 h (V-E_{Na}) - \bar g_K n^4 (V-E_K) - g_L (V-E_L) + I_{stim}'
+  used_in: [M3]
+EQ-GATE:
+  name: Gating variable kinetics
+  latex: '\frac{dx}{dt} = \frac{x_\infty(V) - x}{\tau_x(V)}'
+  used_in: [MA5, M3]
+EQ-RUSHLARSEN:
+  name: Rush-Larsen exponential update
+  latex: 'x^{n+1} = x_\infty + (x^n - x_\infty)\,e^{-\Delta t/\tau_x}'
+  used_in: [D16, M8]
+EQ-NERNST:
+  name: Nernst potential
+  latex: 'E_X = \frac{RT}{zF}\ln\frac{[X]_o}{[X]_i}'
+  used_in: [P5, M3]
+EQ-GHK:
+  name: Goldman-Hodgkin-Katz voltage equation
+  latex: 'V_{rest} = \frac{RT}{F}\ln\frac{P_K[K]_o + P_{Na}[Na]_o + P_{Cl}[Cl]_i}{P_K[K]_i + P_{Na}[Na]_i + P_{Cl}[Cl]_o}'
+  used_in: [P5]
+EQ-CABLE:
+  name: Cable equation
+  latex: '\lambda_s^2 \frac{\partial^2 V}{\partial x^2} = \tau_m \frac{\partial V}{\partial t} + V'
+  symbols: {lambda_s: "space constant", tau_m: "membrane time constant"}
+  used_in: [P4, M5]
+EQ-INDUC:
+  name: Inducibility score
+  latex: 'f_1 = \frac{1}{|P|}\sum_{p\in P} w(\mathrm{outcome}_p),\quad w(\mathrm{NR})=0,\ w(\mathrm{nsVT})=0.5,\ w(\mathrm{sVT})=1'
+  used_in: [D04, D19, E01, E03]
+EQ-FORCE:
+  name: Contractile force objective
+  latex: 'f_2 = \max_{t\in\text{beat}} \int_{\Gamma} \big(\mathbf{P}_{act}\,\mathbf{N}\big)\cdot\mathbf{e}_h \, dA'
+  symbols: {P_act: "active first Piola-Kirchhoff stress", N: "reference normal of the cut Gamma", e_h: "host fiber direction"}
+  used_in: [D05]
+EQ-DEFGRAD:
+  name: Deformation gradient and fiber stretch
+  latex: '\mathbf{F} = \frac{\partial \mathbf{x}}{\partial \mathbf{X}},\quad \mathbf{C} = \mathbf{F}^{T}\mathbf{F},\quad \lambda_f = \sqrt{\mathbf{f}_0\cdot\mathbf{C}\,\mathbf{f}_0}'
+  used_in: [P2, MA7, D25]
+EQ-GREEN:
+  name: Green-Lagrange strain
+  latex: '\mathbf{E} = \tfrac{1}{2}(\mathbf{C} - \mathbf{I})'
+  used_in: [P2]
+EQ-NEOHOOKE:
+  name: Compressible neo-Hookean strain energy
+  latex: 'W = \frac{\mu}{2}(\bar I_1 - 3) + \frac{\kappa}{2}(J-1)^2'
+  used_in: [P3, D20]
+EQ-HO-FIBER:
+  name: Holzapfel-Ogden fiber term
+  latex: 'W_f = \frac{a_f}{2 b_f}\left(e^{\,b_f (I_{4f}-1)^2} - 1\right),\quad I_{4f} = \mathbf{f}_0\cdot\mathbf{C}\mathbf{f}_0'
+  used_in: [P3, D20]
+EQ-ACTIVE:
+  name: Active stress decomposition
+  latex: '\mathbf{S} = \frac{\partial W}{\partial \mathbf{E}} + T_a(t)\,\frac{\mathbf{f}_0\otimes\mathbf{f}_0}{I_{4f}}'
+  used_in: [P3, D22]
+EQ-GA:
+  name: Gibson-Ashby honeycomb moduli
+  latex: 'E_1^{*} = E_s\left(\tfrac{t}{l}\right)^{3}\frac{\cos\theta}{(h/l+\sin\theta)\sin^2\theta},\quad E_2^{*} = E_s\left(\tfrac{t}{l}\right)^{3}\frac{h/l+\sin\theta}{\cos^3\theta}'
+  used_in: [D21, P3, M11]
+EQ-GP:
+  name: Gaussian process posterior
+  latex: '\mu_* = \mathbf{k}_*^{T}(\mathbf{K}+\sigma_n^2\mathbf{I})^{-1}\mathbf{y},\quad \sigma_*^2 = k_{**} - \mathbf{k}_*^{T}(\mathbf{K}+\sigma_n^2\mathbf{I})^{-1}\mathbf{k}_*'
+  used_in: [M10, MA8]
+EQ-EI:
+  name: Expected improvement (minimization)
+  latex: '\mathrm{EI}(x) = (y^{*}-\mu)\,\Phi(z) + \sigma\,\phi(z),\quad z = \frac{y^{*}-\mu}{\sigma}'
+  used_in: [M10]
+EQ-HV:
+  name: Hypervolume indicator
+  latex: '\mathrm{HV}(P) = \mathrm{Vol}\Big(\bigcup_{\mathbf{p}\in P}[\mathbf{p}, \mathbf{r}]\Big)'
+  used_in: [M10, D38, E04]
+EQ-QNEHVI:
+  name: Noisy expected hypervolume improvement (batch)
+  latex: '\alpha_{qNEHVI}(\mathbf{x}_{1:q}) = \mathbb{E}\Big[\mathrm{HV}\big(\mathcal{P}_n \cup \{f(\mathbf{x}_i)\}_{i=1}^{q}\big) - \mathrm{HV}(\mathcal{P}_n)\Big]'
+  note: "expectation over the joint posterior of in-sample and candidate values (Daulton et al. 2021)"
+  used_in: [D36]
+EQ-SOBOL:
+  name: Sobol sensitivity indices
+  latex: 'S_i = \frac{\mathrm{Var}_{X_i}\big(\mathbb{E}[Y\mid X_i]\big)}{\mathrm{Var}(Y)},\quad S_{T_i} = \frac{\mathbb{E}_{X_{\sim i}}\big[\mathrm{Var}_{X_i}(Y\mid X_{\sim i})\big]}{\mathrm{Var}(Y)}'
+  used_in: [D46, E06]
+EQ-CLIFF:
+  name: Cliff's delta effect size
+  latex: '\delta = \frac{\#\{(i,j): x_i > y_j\} - \#\{(i,j): x_i < y_j\}}{n_x n_y}'
+  used_in: [D45, MA8]
+EQ-STRUCT:
+  name: Strut orientation (structure) tensor
+  latex: '\mathbf{A} = \frac{\sum_k L_k\, \mathbf{u}_k\otimes\mathbf{u}_k}{\sum_k L_k},\quad \text{alignment} = \frac{\lambda_1-\lambda_2}{\lambda_1+\lambda_2}'
+  used_in: [D11, M11]
+EQ-CFL:
+  name: Explicit diffusion stability limit
+  latex: '\Delta t \le \frac{\Delta x^2}{2 d\, D_{max}}\quad (d = \text{spatial dimension})'
+  used_in: [MA9, M8, D16]
+EQ-SIGMA-S:
+  name: Dispersion-averaged conductivity tensor
+  latex: '\langle\boldsymbol{\sigma}\rangle = \sigma_T\,\mathbf{I} + S\,(\sigma_L - \sigma_T)\,\mathbf{d}\otimes\mathbf{d} + \tfrac{1-S}{2}(\sigma_L-\sigma_T)\,\mathbf{I}'
+  symbols: {d: "mean director (unit, unoriented)", S: "orientational order parameter, 0 (isotropic) to 1 (aligned)",
+            sigma_L: "conductivity along fibers", sigma_T: "conductivity across fibers"}
+  note: "EQ-SIGMA written for a perfectly aligned field, averaged over the director distribution. S -> 0 collapses the anisotropic part, which is the mechanism D66 step 4 relies on."
+  used_in: [D66, G6, D17]
+EQ-ORDER:
+  name: Orientational order parameter
+  latex: 'S = \left| \frac{1}{N_c}\sum_{k=1}^{N_c} e^{2i\psi_k} \right|'
+  symbols: {psi_k: "director angle of cell k (rad)", N_c: "number of cells sampled", S: "orientational order parameter, 0 (isotropic) to 1 (aligned)"}
+  note: "The factor 2 in the exponent is the director property: d and -d are the same state, so S is blind to the 180 degree ambiguity."
+  used_in: [D11, D66, G6]
+EQ-EPI-VIABILITY:
+  name: Epicardial-adjacent viability
+  latex: 'v = 1 - \frac{W}{\delta}\int_{0}^{\delta/W}\phi(z)\,dz'
+  symbols: {phi: "fibrosis fraction at transmural depth z (dimensionless)", z: "transmural coordinate, 0 at epicardium, 1 at endocardium",
+            delta: "coupling depth beneath the epicardium (mm)", W: "wall thickness (mm)", v: "viable fraction within the coupling depth"}
+  note: "D64's first number. Sets the local interface conductance ceiling and is the primary discriminator for the four contact classes. delta is registry patient_substrate.coupling_depth_epicardial (VERIFY, swept)."
+  used_in: [D64, V15, G9, G10]
+EQ-SCAR-DEPTH:
+  name: Scar depth distribution
+  latex: '\mu_z = \frac{\int_0^1 z\,\phi(z)\,dz}{\int_0^1 \phi(z)\,dz}, \qquad \sigma_z^2 = \frac{\int_0^1 (z-\mu_z)^2\phi(z)\,dz}{\int_0^1 \phi(z)\,dz}'
+  symbols: {mu_z: "fibrosis-weighted mean depth as a fraction of wall thickness", sigma_z: "dispersion of the fibrosis depth distribution", phi: "fibrosis fraction at transmural depth z (dimensionless)"}
+  note: "D64's third number. mu_z separates subendocardial from subepicardial; sigma_z flags patchy-through-wall, whose contact class depends on where the bands fall (see OB013)."
+  used_in: [D64, V15, G9, G10]
+EQ-INDEX:
+  name: Director-field index around a boundary loop
+  latex: '\mathrm{ind} = \frac{1}{2\pi}\oint_{\partial A} d\psi, \qquad d\psi \in \left(-\tfrac{\pi}{2}, \tfrac{\pi}{2}\right]'
+  symbols: {psi: "director angle measured against a frame parallel-transported along the loop (rad), written psi because theta is conduction velocity in this registry and the lattice cell angle in D10", A: "the charted patch"}
+  note: "Wrapping at pi/2 rather than pi is the director property, and is why half-integer indices exist. Nonzero index forces an interior point where direction is undefined. Computed before any design code runs (D66 step 1)."
+  used_in: [D66, V16, G7, G11]
+EQ-HOLONOMY:
+  name: Holonomy of a loop on a curved surface (Gauss-Bonnet)
+  latex: '\Delta\theta = \int\!\!\!\int_A K\,dA \;=\; 2\pi\,\chi_{\mathrm{E}}(A) - \oint_{\partial A}\kappa_g\,ds'
+  symbols: {K: "Gaussian curvature (1/mm^2)", kappa_g: "geodesic curvature of the boundary (1/mm)", chi_E: "Euler characteristic (written chi_E, since chi is the surface-to-volume ratio in EQ-MONO): 1 for a disc, 0 for an annulus",
+            Delta_theta: "rotation of a parallel-transported frame after one circuit (rad)"}
+  note: "For a 25x25 mm patch on a 35 mm radius epicardium: 625/35^2 = 0.510 rad = 29.2 degrees. Shifts which host fiber fields cross the index threshold. chi_E changing (a patch routed around a vessel) is why such patches can be forced to carry defects."
+  used_in: [D65, D66, G2, G5, G7]
+EQ-AREA-DISTORTION:
+  name: Chart area distortion
+  latex: 'J_A = \frac{\det \mathbf{g}_{\text{chart}}^{1/2}}{\det \mathbf{g}_{\text{surface}}^{1/2}}, \qquad \text{spacing}_{\text{surface}} = \lambda\,\text{spacing}_{\text{chart}}, \quad \lambda = \sqrt{J_A}'
+  symbols: {J_A: "ratio of chart area to surface area for the same patch of material", lambda: "local linear (conformal) scale factor", g: "first fundamental form"}
+  note: "A conformal map has g = lambda^2 I, so angles are preserved and areas scale by lambda^2. This is what the metric distortion tensor carries back, and what the manufacturability spacing bound must be checked against (D06, D65)."
+  used_in: [D65, V16, G1, G4]

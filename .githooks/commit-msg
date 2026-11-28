@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Reject commit messages that break the project format (installed by: git config core.hooksPath .githooks)."""
+import re
+import sys
+
+subject = open(sys.argv[1], encoding="utf-8").readline().strip()
+types = "feat|fix|test|docs|refactor|perf|chore|ci|build|exp|data|style|revert"
+ok = re.match(rf"^({types})(\([a-z0-9_.-]+\))?!?: \S.* \[[A-Z0-9][A-Za-z0-9_.,/ -]*\]$", subject) and len(subject) <= 72
+hype = re.search(r"\b(comprehensive|robust|seamless|cutting[- ]edge|revolutionary|state[- ]of[- ]the[- ]art|powerful|leverag\w*)\b", subject, re.I)
+if subject.startswith(("Merge ", "Revert ")):
+    sys.exit(0)
+if not ok or hype:
+    print(f"commit-msg: use 'type(scope): plain summary [ID]' (<= 72 chars, no hype words). Got: {subject}")
+    sys.exit(1)

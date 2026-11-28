@@ -9,7 +9,9 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
   "numpy>=2.0",
   "scipy>=1.13",
-  "torch>=2.7",          # CUDA 12.8+ build for RTX 50-series (sm_120); see [tool.uv.sources]
+  # 2.11 is the newest release on the cu128 index; the upper bound keeps CI's CPU wheel on the same release
+  # as the Windows CUDA wheel (A001). See [tool.uv.sources].
+  "torch>=2.11,<2.12",
   "pyyaml>=6.0",
   "h5py>=3.11",
   "pyarrow>=16",
@@ -35,15 +37,24 @@ dev = ["pytest>=8.2", "pytest-xdist>=3.6", "hypothesis>=6.100", "ruff>=0.6", "py
 [tool.uv]
 default-groups = ["dev"]
 
-# PyTorch with CUDA 12.8 wheels from the PyTorch index (VERIFY the current index URL and uv syntax on
-# https://docs.astral.sh/uv/guides/integration/pytorch/ and https://pytorch.org/get-started/locally/).
+# PyTorch: CUDA 12.8 wheels on Windows (RTX 50-series, sm_120), CPU wheels on Linux CI, one lockfile.
+# Per-platform sources follow https://docs.astral.sh/uv/guides/integration/pytorch/; UV_TORCH_BACKEND only
+# affects `uv pip`, not `uv sync`, so CI cannot rely on it (docs/research/boot6-pytorch-cuda-uv.md).
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [[tool.uv.index]]
 name = "pytorch-cu128"
 url = "https://download.pytorch.org/whl/cu128"
 explicit = true
 
 [tool.uv.sources]
-torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
+torch = [
+  { index = "pytorch-cpu", marker = "sys_platform == 'linux'" },
+  { index = "pytorch-cu128", marker = "sys_platform == 'win32'" },
+]
 
 [build-system]
 requires = ["hatchling>=1.25"]
@@ -69,6 +80,10 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "NPY", "PT"]
 ignore = ["N803", "N806"]   # physics names like V_m, D_L, Cx43 are clearer than snake_case
+
+[tool.ruff.lint.per-file-ignores]
+# Shared workspace tools hold long regexes and doc templates whose exact text is the generated output.
+"tools/**" = ["E501"]
 
 [tool.pyright]
 include = ["src"]

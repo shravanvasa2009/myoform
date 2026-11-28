@@ -7,12 +7,10 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5          # VERIFY current major version
-      - name: Install (CPU torch on CI)
+      - uses: actions/checkout@v7            # latest major per github.com/actions/checkout/releases (2026-11-27)
+      - uses: astral-sh/setup-uv@v10         # latest major per github.com/astral-sh/setup-uv/releases (2026-11-27)
+      - name: Install (CPU torch on Linux via pyproject sources; GPU tests are marked and skipped)
         run: uv sync --frozen
-        env:
-          UV_TORCH_BACKEND: cpu                # VERIFY: CI has no GPU; GPU tests are marked and skipped
       - name: Lint
         run: uv run ruff check . && uv run ruff format --check .
       - name: Types

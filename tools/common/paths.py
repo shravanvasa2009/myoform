@@ -1,6 +1,7 @@
 """Where things live. The workspace holds docs, logs and tools; the project repo is cloned at repo/
 (track checkouts at worktrees/<track>/). At bootstrap registries/ moves into repo/registries/, which then
 becomes the single source of truth; every workspace tool resolves it through registries_dir()."""
+
 from __future__ import annotations
 
 from pathlib import Path

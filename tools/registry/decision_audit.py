@@ -15,6 +15,7 @@ The audit exits with status 1 if any close call or override lacks that callout, 
 
 Usage:  python tools/registry/decision_audit.py [--json OUT]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -28,7 +29,14 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 DEC = ROOT / "docs" / "methodology" / "decisions"
 # The default weights used in every decision figure (tools/figures/lib/fig_decisions.py caption).
-WEIGHTS = {"validity": 0.25, "defensibility": 0.20, "deadline": 0.20, "cost": 0.15, "ease": 0.10, "precedent": 0.10}
+WEIGHTS = {
+    "validity": 0.25,
+    "defensibility": 0.20,
+    "deadline": 0.20,
+    "cost": 0.15,
+    "ease": 0.10,
+    "precedent": 0.10,
+}
 MARGIN_MIN = 0.15
 ROBUST_MIN = 0.60
 DRAWS = 20000
@@ -68,12 +76,22 @@ def audit() -> list[dict]:
         else:
             status = "clear"
         text = path.read_text(encoding="utf-8")
-        rows.append({
-            "id": dec["id"], "file": path.name, "title": dec.get("title", ""), "chosen": chosen,
-            "chosen_score": round(float(tot[ci]), 3), "runner_up": names[alt_i], "runner_up_score": round(float(tot[alt_i]), 3),
-            "margin": round(margin, 3), "robustness": round(robust, 3), "validity": float(s[ci, 0]), "status": status,
-            "explained": "{.override" in text,
-        })
+        rows.append(
+            {
+                "id": dec["id"],
+                "file": path.name,
+                "title": dec.get("title", ""),
+                "chosen": chosen,
+                "chosen_score": round(float(tot[ci]), 3),
+                "runner_up": names[alt_i],
+                "runner_up_score": round(float(tot[alt_i]), 3),
+                "margin": round(margin, 3),
+                "robustness": round(robust, 3),
+                "validity": float(s[ci, 0]),
+                "status": status,
+                "explained": "{.override" in text,
+            }
+        )
     return rows
 
 
@@ -88,14 +106,31 @@ def main() -> int:
     print(f"{len(rows)} decisions: " + ", ".join(f"{v} {k}" for k, v in counts.items()))
     for r in flagged:
         mark = "ok  " if r["explained"] else "MISSING"
-        print(f"  {mark} {r['id']} {r['status']:10s} chosen {r['chosen_score']:.2f} vs {r['runner_up_score']:.2f} "
-              f"({r['runner_up'][:38]}), wins {r['robustness']:.0%} of perturbed weightings")
+        print(
+            f"  {mark} {r['id']} {r['status']:10s} chosen {r['chosen_score']:.2f} vs {r['runner_up_score']:.2f} "
+            f"({r['runner_up'][:38]}), wins {r['robustness']:.0%} of perturbed weightings"
+        )
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps({"weights": WEIGHTS, "margin_min": MARGIN_MIN, "robust_min": ROBUST_MIN,
-                                         "draws": DRAWS, "concentration": CONCENTRATION, "rows": rows}, indent=1))
+        args.json.write_text(
+            json.dumps(
+                {
+                    "weights": WEIGHTS,
+                    "margin_min": MARGIN_MIN,
+                    "robust_min": ROBUST_MIN,
+                    "draws": DRAWS,
+                    "concentration": CONCENTRATION,
+                    "rows": rows,
+                },
+                indent=1,
+            )
+        )
     if missing:
-        print(f"\n{len(missing)} flagged decision(s) need an override callout: " + ", ".join(r["id"] for r in missing), file=sys.stderr)
+        print(
+            f"\n{len(missing)} flagged decision(s) need an override callout: "
+            + ", ".join(r["id"] for r in missing),
+            file=sys.stderr,
+        )
         return 1
     return 0
 

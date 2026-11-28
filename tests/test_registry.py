@@ -1,6 +1,7 @@
 """Registry loader (T0-1, D48): every parameter loads with a unit and a status; unknown keys raise."""
 
 import dataclasses
+import datetime as dt
 import shutil
 import typing
 from collections.abc import Callable
@@ -146,3 +147,102 @@ def test_registry_is_cached_and_read_only() -> None:
         loaded.parameters.protocol.s1_count.value = 0  # type: ignore[misc]
     with pytest.raises(TypeError):
         loaded.parameters.groups["extra"] = loaded.parameters.protocol  # type: ignore[index]
+
+
+BROKEN_FILES = [
+    ("equations", lambda c: c["EQ-MONO"].update(units="mV"), r"unknown keys \['units'\]"),
+    ("experiments", lambda c: c["E01"].pop("title"), r"missing keys \['title'\]"),
+    ("criteria", lambda c: c["hypotheses"]["H1"].update(experiments="E01"), "expected a list"),
+    ("milestones", lambda c: c["milestones"]["M1"].update(due="Dec 1"), "not an ISO date"),
+    ("claims", lambda c: c.update(extra_section={}), r"unknown keys \['extra_section'\]"),
+    ("pipeline", lambda c: c["phases"][0].update(stage="x"), r"unknown keys \['stage'\]"),
+    ("goals", lambda c: c.update(schema_version=2), "schema_version"),
+    ("decisions", lambda c: c["D01"].update(id="D02"), "does not match"),
+    (
+        "claims",
+        lambda c: c["claims"]["C-GAP-1"].update(evidence={"citaton": "x"}),
+        r"unknown keys \['citaton'\]",
+    ),
+    ("claims", lambda c: c["claims"]["C-GAP-1"].update(evidence={}), "evidence names no pointer"),
+    ("claims", lambda c: c["claims"]["C-GAP-1"].update(status="suported"), "is not one of"),
+    ("decisions", lambda c: c["D01"]["options"][0].update(weigthed=1.0), r"unknown keys \['weigthed'\]"),
+    (
+        "decisions",
+        lambda c: c["D01"]["options"][0]["scores"].update(validty=3),
+        r"unknown keys \['validty'\]",
+    ),
+    ("decisions", lambda c: c["D01"].update(choice_option="none of them"), "names none of the options"),
+    ("decisions", lambda c: c["D01"].update(status="chosne"), "is not one of"),
+    ("decisions", lambda c: c["D01"].update(depends_on=["D99"]), r"cites unknown IDs \['D99'\]"),
+    ("experiments", lambda c: c["E01"].update(tier="MUTS"), "is not one of"),
+    ("experiments", lambda c: c["E01"].update(hypotheses=["H9"]), r"cites unknown IDs \['H9'\]"),
+    ("criteria", lambda c: c["follow_up_reserve"].update(share_of_production_budget=1.5), r"not in \[0, 1\]"),
+    ("milestones", lambda c: c["kill_switches"]["K1"].update(date="2026-W49-3"), "not an ISO date"),
+    ("pipeline", lambda c: c["phases"].append(dict(c["phases"][0])), "duplicate phase IDs"),
+    (
+        "goals",
+        lambda c: c["forbidden_claims"][0].update(pattern="(unclosed"),
+        "not a valid regular expression",
+    ),
+    (
+        "parameters",
+        lambda c: c["protocol"]["sustained_threshold"].update(decision="D99"),
+        "cites unknown IDs",
+    ),
+]
+
+
+@pytest.mark.parametrize(("stem", "edit", "message"), BROKEN_FILES)
+def test_broken_registry_file_raises(
+    tmp_path: Path, stem: str, edit: Callable[[Any], None], message: str
+) -> None:
+    """A typo, missing field, wrong type, closed-set violation or unknown cited ID fails the load."""
+    target = _copy_registries(tmp_path)
+    content = _raw(stem)
+    edit(content)
+    (target / f"{stem}.yaml").write_text(yaml.safe_dump(content, sort_keys=False), encoding="utf-8")
+    with pytest.raises(registry.RegistryError, match=message):
+        registry.load(target)
+
+
+def test_every_registry_file_has_a_typed_field() -> None:
+    """A new registries/*.yaml file fails here until the loader reads it."""
+    stems = {path.stem for path in registry.REGISTRIES_DIR.glob("*.yaml")}
+    assert stems == {field.name for field in dataclasses.fields(registry.Registry)}
+
+
+KEYED_TABLES = [
+    ("equations", ()),
+    ("experiments", ()),
+    ("decisions", ()),
+    ("criteria", ("hypotheses",)),
+    ("criteria", ("exploratory",)),
+    ("claims", ("claims",)),
+    ("milestones", ("milestones",)),
+    ("milestones", ("kill_switches",)),
+    ("goals", ("goals",)),
+]
+
+
+@pytest.mark.parametrize(("stem", "keys"), KEYED_TABLES)
+def test_keyed_tables_keep_every_entry(stem: str, keys: tuple[str, ...]) -> None:
+    """Every ID in the file is loaded, in file order, and carries its own key as `id`."""
+    table, on_file = getattr(registry.load(), stem), _raw(stem)
+    for key in keys:
+        table, on_file = getattr(table, key), on_file[key]
+    assert list(table) == list(on_file)
+    assert all(entry.id == key for key, entry in table.items())
+
+
+def test_records_are_typed_and_read_only() -> None:
+    """Dates parse to datetime.date, lists to tuples; tables reject unknown IDs and new entries."""
+    loaded = registry.load()
+    assert isinstance(loaded.milestones.code_freeze, dt.date)
+    assert all(isinstance(m.due, dt.date) for m in loaded.milestones.milestones.values())
+    assert all(isinstance(k.date, dt.date) for k in loaded.milestones.kill_switches.values())
+    assert isinstance(loaded.criteria.hypotheses["H1"].experiments, tuple)
+    assert registry.equations is loaded.equations
+    with pytest.raises(KeyError):
+        loaded.equations["EQ-NOPE"]
+    with pytest.raises(TypeError):
+        loaded.equations["EQ-NEW"] = loaded.equations["EQ-MONO"]  # type: ignore[index]

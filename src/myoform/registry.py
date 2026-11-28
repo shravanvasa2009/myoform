@@ -1,4 +1,4 @@
-"""Typed, cached, strict access to the registries/*.yaml files (T0-1, D48).
+"""Typed, cached, strict access to every registries/*.yaml file (T0-1, D48).
 
 Every model number lives in a registry; code reads it here instead of typing it. Unknown keys raise twice
 over: at load (a misspelled field in a registry file) and at lookup (a misspelled name in code), so a typo
@@ -11,6 +11,7 @@ can never fall back to a default. Usage, as in docs/spec/17-code-style.md:
 from __future__ import annotations
 
 import dataclasses
+import datetime as dt
 import difflib
 import functools
 import math
@@ -31,6 +32,12 @@ GROUP_NOTE_KEYS = frozenset({"decision", "law", "preparation", "finding", "sourc
 PARAMETERS_SCHEMA_VERSION = 1
 DECISION_ID = re.compile(r"D\d{2,}")
 VALIDATION_ID = re.compile(r"V\d{2,}")
+GOALS_SCHEMA_VERSION = 1
+# Closed value sets as they appear in the files; a new value is a deliberate loader change.
+Tier = Literal["MUST", "SHOULD-EXPLORATORY", "STRETCH", "STRETCH-PRIORITY-1"]
+ClaimStatus = Literal["supported", "pending"]
+DecisionStatus = Literal["chosen", "bench"]
+_EMPTY: Mapping[str, Any] = types.MappingProxyType({})
 
 
 class RegistryError(ValueError):
@@ -89,10 +96,252 @@ class Parameters:
 
 
 @dataclasses.dataclass(frozen=True)
+class Equation:
+    """One entry of equations.yaml; code cites its ID next to the implementation."""
+
+    id: str
+    name: str
+    latex: str
+    used_in: tuple[str, ...]
+    symbols: Mapping[str, str] = _EMPTY
+    note: str | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class Experiment:
+    """One run specification of experiments.yaml (E01...)."""
+
+    id: str
+    title: str
+    tier: Tier
+    hypotheses: tuple[str, ...]
+    dependent_variables: tuple[str, ...]
+    analysis: str
+    purpose: str | None = None
+    independent_variable: str | None = None
+    controls: str | None = None
+    n: str | None = None
+    procedure: str | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class Hypothesis:
+    """A pre-registered hypothesis of criteria.yaml (H1...)."""
+
+    id: str
+    statement: str
+    metric: str
+    threshold: str
+    experiments: tuple[str, ...]
+    tier: Tier | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class Exploratory:
+    """An exploratory endpoint of criteria.yaml (X1...), never promoted to a claim (D70, D72)."""
+
+    id: str
+    source: str
+    statement: str
+    predicted_direction: str
+
+
+@dataclasses.dataclass(frozen=True)
+class FollowUpReserve:
+    """The production-budget share held for playbook follow-ups (D72)."""
+
+    share_of_production_budget: float
+    decided_by: str
+    owner_signoff: bool
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.share_of_production_budget <= 1.0:
+            raise RegistryError(
+                f"share_of_production_budget {self.share_of_production_budget} is not in [0, 1]"
+            )
+
+
+@dataclasses.dataclass(frozen=True)
+class Criteria:
+    """registries/criteria.yaml: hypotheses, validation acceptance (V01...), exploratory endpoints."""
+
+    hypotheses: Mapping[str, Hypothesis]
+    validation_acceptance: Mapping[str, str]
+    exploratory: Mapping[str, Exploratory]
+    follow_up_reserve: FollowUpReserve
+
+
+@dataclasses.dataclass(frozen=True)
+class Evidence:
+    """Where a claim's support lives; at least one pointer is required."""
+
+    citation: str | None = None
+    literature_search: str | None = None
+    results: str | None = None
+    figure: str | None = None
+    data: str | None = None
+    record: str | None = None
+
+    def __post_init__(self) -> None:
+        if not any(getattr(self, field.name) for field in dataclasses.fields(self)):
+            raise RegistryError("evidence names no pointer")
+
+
+@dataclasses.dataclass(frozen=True)
+class Claim:
+    """A claim of claims.yaml with its evidence pointers."""
+
+    id: str
+    text: str
+    evidence: Evidence
+    status: ClaimStatus
+    note: str | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class Claims:
+    """registries/claims.yaml: guarded words and the claims that may use them."""
+
+    guarded_words: tuple[str, ...]
+    claims: Mapping[str, Claim]
+
+
+@dataclasses.dataclass(frozen=True)
+class Milestone:
+    """A dated milestone with its proof command."""
+
+    id: str
+    title: str
+    due: dt.date
+    track: str
+    proof: str
+
+
+@dataclasses.dataclass(frozen=True)
+class KillSwitch:
+    """A dated kill switch: if `condition` holds on `date`, `fallback` applies."""
+
+    id: str
+    date: dt.date
+    condition: str
+    fallback: str
+
+
+@dataclasses.dataclass(frozen=True)
+class Milestones:
+    """registries/milestones.yaml."""
+
+    code_freeze: dt.date
+    garsef: str
+    garsef_submission_deadline: str
+    milestones: Mapping[str, Milestone]
+    kill_switches: Mapping[str, KillSwitch]
+
+
+@dataclasses.dataclass(frozen=True)
+class Phase:
+    """One phase of pipeline.yaml with its equations, libraries and decisions."""
+
+    id: str
+    name: str
+    inputs: tuple[str, ...]
+    outputs: tuple[str, ...]
+    equations: tuple[str, ...]
+    libraries: tuple[str, ...]
+    decisions: tuple[str, ...]
+
+
+@dataclasses.dataclass(frozen=True)
+class Goal:
+    """A project goal and the IDs that satisfy it."""
+
+    id: str
+    statement: str
+    satisfied_by: tuple[str, ...]
+    hypotheses: tuple[str, ...] = ()
+
+
+@dataclasses.dataclass(frozen=True)
+class ForbiddenClaim:
+    """A phrase pattern that may never appear in project text, and why."""
+
+    pattern: str
+    why: str
+
+    def __post_init__(self) -> None:
+        try:
+            re.compile(self.pattern)
+        except re.error as err:
+            raise RegistryError(f"pattern {self.pattern!r} is not a valid regular expression: {err}") from err
+
+
+@dataclasses.dataclass(frozen=True)
+class Goals:
+    """registries/goals.yaml."""
+
+    schema_version: int
+    goals: Mapping[str, Goal]
+    external_inputs: tuple[str, ...]
+    outputs: tuple[str, ...]
+    forbidden_claims: tuple[ForbiddenClaim, ...]
+
+
+@dataclasses.dataclass(frozen=True)
+class Scores:
+    """An option's 1-5 scores on the six decision criteria (tools/registry/registry.py WEIGHTS)."""
+
+    validity: int
+    defensibility: int
+    deadline: int
+    cost: int
+    ease: int
+    precedent: int
+
+
+@dataclasses.dataclass(frozen=True)
+class Option:
+    """One scored option of a decision."""
+
+    name: str
+    scores: Scores
+    weighted: float
+
+
+@dataclasses.dataclass(frozen=True)
+class Decision:
+    """One decision of decisions.yaml, exported from the D-file front matter."""
+
+    id: str
+    group: str
+    title: str
+    question: str
+    status: DecisionStatus
+    depends_on: tuple[str, ...]
+    choice: str
+    choice_option: str
+    options: tuple[Option, ...]
+    code: str
+    file: str
+    validated_by: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.choice_option not in {option.name for option in self.options}:
+            raise RegistryError(f"choice_option {self.choice_option!r} names none of the options")
+
+
+@dataclasses.dataclass(frozen=True)
 class Registry:
     """Every registry file, validated; one field per registries/*.yaml stem."""
 
     parameters: Parameters
+    equations: Mapping[str, Equation]
+    experiments: Mapping[str, Experiment]
+    criteria: Criteria
+    claims: Claims
+    milestones: Milestones
+    pipeline: tuple[Phase, ...]
+    goals: Goals
+    decisions: Mapping[str, Decision]
 
 
 class _Dataclass(Protocol):
@@ -167,11 +416,17 @@ def _freeze(node: Any) -> Any:
     return node
 
 
+def _is_record(hint: Any) -> bool:
+    return isinstance(hint, type) and dataclasses.is_dataclass(hint)
+
+
 def _coerce(raw: Any, hint: Any, where: str) -> Any:
     """Check `raw` against a field's type hint and return it frozen (lists -> tuples, dicts -> mappings)."""
     origin, args = typing.get_origin(hint), typing.get_args(hint)
     if hint is Any:
         return _freeze(raw)
+    if _is_record(hint):
+        return _build(hint, raw, where)
     if origin in (types.UnionType, typing.Union):
         if raw is None and type(None) in args:
             return None
@@ -184,6 +439,28 @@ def _coerce(raw: Any, hint: Any, where: str) -> Any:
         if not isinstance(raw, list):
             raise RegistryError(f"{where}: expected a list, got {type(raw).__name__}")
         return tuple(_coerce(item, args[0], f"{where}[{i}]") for i, item in enumerate(raw))
+    if origin is Mapping:
+        if not isinstance(raw, dict):
+            raise RegistryError(f"{where}: expected a mapping, got {type(raw).__name__}")
+        # Records keyed by their ID (EQ-MONO, E01, M1...) carry the key as their `id` field.
+        keyed = _is_record(args[1]) and "id" in _hints(args[1])
+        return types.MappingProxyType(
+            {
+                _coerce(key, args[0], f"{where} key"): _build(args[1], item, f"{where}.{key}", id=key)
+                if keyed
+                else _coerce(item, args[1], f"{where}.{key}")
+                for key, item in raw.items()
+            }
+        )
+    if hint is dt.date:
+        if isinstance(raw, dt.date) and not isinstance(raw, dt.datetime):
+            return raw
+        if isinstance(raw, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+            try:
+                return dt.date.fromisoformat(raw)
+            except ValueError as err:
+                raise RegistryError(f"{where}: {raw!r} is not a calendar date") from err
+        raise RegistryError(f"{where}: {raw!r} is not an ISO date (YYYY-MM-DD)")
     if hint is float and isinstance(raw, int) and not isinstance(raw, bool):
         return float(raw)
     if not isinstance(raw, hint) or (hint is not bool and isinstance(raw, bool)):
@@ -216,7 +493,11 @@ def _build[T: _Dataclass](cls: type[T], raw: Any, where: str, **derived: Any) ->
     if missing:
         raise RegistryError(f"{where}: missing keys {missing}")
     hints = _hints(cls)
-    return cls(**{key: _coerce(item, hints[key], f"{where}.{key}") for key, item in merged.items()})
+    coerced = {key: _coerce(item, hints[key], f"{where}.{key}") for key, item in merged.items()}
+    try:
+        return cls(**coerced)
+    except RegistryError as err:
+        raise RegistryError(f"{where}: {err}") from err
 
 
 def _parameter(raw: dict[str, Any], group_name: str, name: str) -> Parameter:
@@ -286,12 +567,75 @@ def load(registries_dir: Path = REGISTRIES_DIR) -> Registry:
 
 @functools.cache
 def _load(registries_dir: Path) -> Registry:
-    return Registry(parameters=_parameters(_read(registries_dir / "parameters.yaml")))
+    def read(stem: str) -> Any:
+        return _read(registries_dir / f"{stem}.yaml")
+
+    goals = _build(Goals, read("goals"), "goals")
+    if goals.schema_version != GOALS_SCHEMA_VERSION:
+        raise RegistryError(f"goals: this loader reads schema_version {GOALS_SCHEMA_VERSION}")
+    pipeline = read("pipeline")
+    if not isinstance(pipeline, dict) or set(pipeline) != {"phases"}:
+        raise RegistryError("pipeline: expected exactly one key, phases")
+    phases: tuple[Phase, ...] = _coerce(pipeline["phases"], tuple[Phase, ...], "pipeline.phases")
+    phase_ids = [phase.id for phase in phases]
+    if len(set(phase_ids)) != len(phase_ids):
+        raise RegistryError(f"pipeline.phases: duplicate phase IDs in {phase_ids}")
+    loaded = Registry(
+        parameters=_parameters(read("parameters")),
+        equations=_coerce(read("equations"), Mapping[str, Equation], "equations"),
+        experiments=_coerce(read("experiments"), Mapping[str, Experiment], "experiments"),
+        criteria=_build(Criteria, read("criteria"), "criteria"),
+        claims=_build(Claims, read("claims"), "claims"),
+        milestones=_build(Milestones, read("milestones"), "milestones"),
+        pipeline=phases,
+        goals=goals,
+        decisions=_coerce(read("decisions"), Mapping[str, Decision], "decisions"),
+    )
+    _check_references(loaded)
+    return loaded
+
+
+def _check_references(loaded: Registry) -> None:
+    """Every ID one registry cites must exist in the registry that defines it."""
+    studies = set(loaded.criteria.validation_acceptance) | set(loaded.experiments)
+    hypotheses, decisions = loaded.criteria.hypotheses, loaded.decisions
+    group_decisions = (
+        (f"parameters.{group.name}", (group.notes["decision"],))
+        for group in loaded.parameters.groups.values()
+        if "decision" in group.notes
+    )
+    cited: list[tuple[str, tuple[str, ...], Mapping[str, Any] | set[str]]] = [
+        *(
+            (f"parameters.{p.path}", (p.decision,) if p.decision else (), decisions)
+            for p in loaded.parameters
+        ),
+        *((where, ids, decisions) for where, ids in group_decisions),
+        *((f"parameters.{p.path}", p.validated_by, studies) for p in loaded.parameters),
+        *((f"criteria.hypotheses.{h.id}", h.experiments, loaded.experiments) for h in hypotheses.values()),
+        *((f"experiments.{e.id}", e.hypotheses, hypotheses) for e in loaded.experiments.values()),
+        *((f"decisions.{d.id}", d.depends_on, decisions) for d in decisions.values()),
+        *((f"decisions.{d.id}", d.validated_by, studies) for d in decisions.values()),
+        *((f"pipeline.{ph.id}", ph.equations, loaded.equations) for ph in loaded.pipeline),
+        *((f"pipeline.{ph.id}", ph.decisions, decisions) for ph in loaded.pipeline),
+        *((f"goals.{g.id}", g.hypotheses, hypotheses) for g in loaded.goals.goals.values()),
+    ]
+    for where, ids, known in cited:
+        missing = [ref for ref in ids if ref not in known]
+        if missing:
+            raise RegistryError(f"{where}: cites unknown IDs {missing}")
 
 
 # Typed module attributes resolved on first use by __getattr__ (PEP 562): `registry.parameters` reads the
 # repo's registries without an explicit load() call, and pyright still knows each attribute's type.
 parameters: Parameters
+equations: Mapping[str, Equation]
+experiments: Mapping[str, Experiment]
+criteria: Criteria
+claims: Claims
+milestones: Milestones
+pipeline: tuple[Phase, ...]
+goals: Goals
+decisions: Mapping[str, Decision]
 
 
 def __getattr__(name: str) -> Any:
